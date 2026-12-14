@@ -1,0 +1,296 @@
+---
+import { getCollection } from 'astro:content';
+import { l, localePath, useT, type Lang } from '../i18n/ui';
+import { TECH, PROJECT_TYPES, type TechId } from '../data/tech';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const projects = (await getCollection('projects', (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
+
+// Solo se muestran filtros que tengan al menos un proyecto.
+const typeCount = new Map<string, number>();
+const techCount = new Map<TechId, number>();
+for (const p of projects) {
+  p.data.type.forEach((ty) => typeCount.set(ty, (typeCount.get(ty) ?? 0) + 1));
+  p.data.stack.forEach((s) => techCount.set(s, (techCount.get(s) ?? 0) + 1));
+}
+const types = PROJECT_TYPES.filter((ty) => typeCount.has(ty));
+const techs = [...techCount.entries()].sort((a, b) => b[1] - a[1] || TECH[a[0]].label.localeCompare(TECH[b[0]].label)).map(([id]) => id);
+const VISIBLE_TECHS = 12;
+---
+
+<section id="projects" class="section o-projects" aria-labelledby="projects-h">
+  <h2 id="projects-h" class="section-title">{t('projects.title')}</h2>
+
+  <div class="filters" data-filters>
+    <div class="filter-row">
+      <span class="filter-label">{t('projects.filter.type')}</span>
+      <div class="chips">
+        {
+          types.map((ty) => (
+            <button type="button" class="chip" data-kind="type" data-value={ty} aria-pressed="false">
+              {t(`type.${ty}` as any)}
+              <span class="count" />
+            </button>
+          ))
+        }
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">{t('projects.filter.stack')}</span>
+      <div class="chips" data-collapsible>
+        {
+          techs.map((id, i) => (
+            <button type="button" class="chip" data-kind="stack" data-value={id} aria-pressed="false" data-extra={i >= VISIBLE_TECHS ? '' : undefined}>
+              {TECH[id].label}
+              <span class="count" />
+            </button>
+          ))
+        }
+        {
+          techs.length > VISIBLE_TECHS && (
+            <button type="button" class="chip more" data-more data-more-label={t('projects.filter.more')} data-less-label={t('projects.filter.less')}>
+              {t('projects.filter.more')} +{techs.length - VISIBLE_TECHS}
+            </button>
+          )
+        }
+      </div>
+    </div>
+    <p class="filter-status" aria-live="polite">
+      <span data-status data-template={t('projects.showing')}>{t('projects.showing', { n: projects.length, total: projects.length })}</span>
+      <button type="button" class="clear" data-clear hidden>{t('projects.filter.clear')}</button>
+    </p>
+  </div>
+
+  <ol class="cards">
+    {
+      projects.map((p) => {
+        const d = p.data;
+        const href = d.caseStudy ? localePath(lang, `projects/${p.id}`) : (d.demo ?? d.repo);
+        const external = !d.caseStudy && !!href;
+        return (
+          <li class="card" data-type={d.type.join(' ')} data-stack={d.stack.join(' ')}>
+            <p class="card-year">{d.year}</p>
+            <div class="card-body">
+              <h3 class="card-title">
+                {href ? (
+                  <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined} class="card-link">
+                    <span transition:name={`title-${p.id}`}>{l(d.title, lang)}</span>
+                    <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                      <path d="M7 17 17 7M9 7h8v8" />
+                    </svg>
+                  </a>
+                ) : (
+                  <span transition:name={`title-${p.id}`}>{l(d.title, lang)}</span>
+                )}
+              </h3>
+              <p class="badges">
+                {d.type.map((ty) => <span class="badge">{t(`type.${ty}` as any)}</span>)}
+                {d.private && <span class="badge muted">{t('projects.private')}</span>}
+                {d.inProgress && <span class="badge muted">{t('projects.inProgress')}</span>}
+              </p>
+              <p class="card-summary">{l(d.summary, lang)}</p>
+              {d.caseStudy && (d.repo || d.demo) && (
+                <p class="card-links">
+                  {d.repo && <a href={d.repo} target="_blank" rel="noreferrer">{t('projects.repo')} ↗</a>}
+                  {d.demo && <a href={d.demo} target="_blank" rel="noreferrer">{t('projects.demo')} ↗</a>}
+                </p>
+              )}
+              <ul class="tags" aria-label="Stack">
+                {d.stack.map((s) => <li>{TECH[s].label}</li>)}
+              </ul>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+  <p class="empty" data-empty hidden>{t('projects.empty')}</p>
+</section>
+
+<script>
+  function initFilters() {
+    const root = document.querySelector<HTMLElement>('[data-filters]');
+    if (!root) return;
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('#projects .card[data-type]'));
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.chip[data-kind]'));
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const clear = root.querySelector<HTMLButtonElement>('[data-clear]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    const more = root.querySelector<HTMLButtonElement>('[data-more]');
+    const collapsible = root.querySelector<HTMLElement>('[data-collapsible]');
+
+    const params = new URLSearchParams(location.search);
+    const state = {
+      type: new Set((params.get('type') ?? '').split(',').filter(Boolean)),
+      stack: new Set((params.get('stack') ?? '').split(',').filter(Boolean)),
+    };
+
+    // Tipo: alcanza con que coincida uno. Stack: el proyecto tiene que tener todas las elegidas.
+    const matches = (card: HTMLElement, s: typeof state) => {
+      const ty = card.dataset.type!.split(' ');
+      const st = card.dataset.stack!.split(' ');
+      const okType = s.type.size === 0 || [...s.type].some((x) => ty.includes(x));
+      const okStack = [...s.stack].every((x) => st.includes(x));
+      return okType && okStack;
+    };
+
+    function render() {
+      let shown = 0;
+      cards.forEach((c) => {
+        const ok = matches(c, state);
+        c.hidden = !ok;
+        if (ok) shown++;
+      });
+
+      // Conteo de cada chip si se sumara/quitara: los que darían 0 quedan deshabilitados.
+      chips.forEach((chip) => {
+        const kind = chip.dataset.kind as 'type' | 'stack';
+        const val = chip.dataset.value!;
+        const pressed = state[kind].has(val);
+        chip.setAttribute('aria-pressed', String(pressed));
+        const next = { type: new Set(state.type), stack: new Set(state.stack) };
+        if (kind === 'type') next.type = new Set([val]);
+        else next.stack.add(val);
+        const n = cards.filter((c) => matches(c, next)).length;
+        chip.querySelector('.count')!.textContent = String(n);
+        chip.disabled = !pressed && n === 0;
+        if (pressed && chip.hasAttribute('data-extra')) collapsible?.classList.add('open');
+      });
+
+      status.textContent = status.dataset.template!.replace('{n}', String(shown)).replace('{total}', String(cards.length));
+      const active = state.type.size + state.stack.size > 0;
+      clear.hidden = !active;
+      empty.hidden = shown > 0;
+
+      const q = new URLSearchParams(location.search);
+      state.type.size ? q.set('type', [...state.type].join(',')) : q.delete('type');
+      state.stack.size ? q.set('stack', [...state.stack].join(',')) : q.delete('stack');
+      const qs = q.toString();
+      history.replaceState(history.state, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
+    }
+
+    chips.forEach((chip) => {
+      chip.onclick = () => {
+        const kind = chip.dataset.kind as 'type' | 'stack';
+        const val = chip.dataset.value!;
+        state[kind].has(val) ? state[kind].delete(val) : state[kind].add(val);
+        render();
+      };
+    });
+    clear.onclick = () => {
+      state.type.clear();
+      state.stack.clear();
+      render();
+    };
+    if (more && collapsible) {
+      more.onclick = () => {
+        const open = collapsible.classList.toggle('open');
+        more.textContent = open ? more.dataset.lessLabel! : more.dataset.moreLabel! + ' +' + collapsible.querySelectorAll('[data-extra]').length;
+      };
+    }
+    render();
+  }
+  document.addEventListener('astro:page-load', initFilters);
+</script>
+
+<style>
+  .filters {
+    margin-bottom: 2rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .filter-row {
+    display: grid;
+    grid-template-columns: 4.2rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
+  }
+  .filter-label {
+    font: 600 0.7rem/2.1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .chips:not(.open) [data-extra] {
+    display: none;
+  }
+  .chip {
+    font: 500 0.78rem/1 var(--font-sans);
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.42rem 0.7rem;
+    cursor: pointer;
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .chip:hover:not(:disabled) {
+    border-color: var(--accent-line);
+    color: var(--heading);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+    color: var(--accent);
+  }
+  .chip:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .chip .count {
+    font: 600 0.68rem/1 var(--font-mono);
+    color: var(--muted);
+  }
+  .chip[aria-pressed='true'] .count {
+    color: inherit;
+  }
+  .chip.more {
+    border-style: dashed;
+    color: var(--muted);
+  }
+  .filter-status {
+    margin: 0.25rem 0 0;
+    font: 500 0.75rem/1.5 var(--font-mono);
+    color: var(--muted);
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  .clear {
+    font: inherit;
+    color: var(--accent);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .empty {
+    color: var(--muted);
+  }
+  .card-links {
+    margin: 0.6rem 0 0;
+    display: flex;
+    gap: 1rem;
+    font: 600 0.8rem/1 var(--font-mono);
+  }
+  .card-links a {
+    color: var(--heading);
+    position: relative;
+    z-index: 2;
+  }
+</style>

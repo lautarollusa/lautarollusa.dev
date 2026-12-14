@@ -1,0 +1,339 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Controls from './Controls.astro';
+import { l, localePath, useT, LANG_LABEL, type Lang } from '../i18n/ui';
+import { SITE } from '../data/site';
+import { EXPERIENCE, SUMMARY, EDUCATION, LANGUAGES, SKILLS, LEARNING, LEARNING_LABEL } from '../data/profile';
+import { TECH } from '../data/tech';
+import { period } from '../data/format';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const featured = (await getCollection('projects', (p) => p.data.featured && !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
+const site = SITE.url.replace('https://', '');
+const github = SITE.contact.github.replace('https://', '');
+const linkedin = SITE.contact.linkedin.replace('https://www.', '').replace(/\/$/, '');
+---
+
+<Base lang={lang} title={`${SITE.name} - CV (${LANG_LABEL[lang]})`} description={l(SUMMARY, lang)!} path="cv">
+  <div class="toolbar">
+    <a class="back" href={localePath(lang)}>← {t('cv.back')}</a>
+    <div class="toolbar-right">
+      <Controls lang={lang} path="cv" showSocials={false} />
+      <button type="button" class="btn" data-print>{t('cv.download')}</button>
+    </div>
+  </div>
+
+  <main id="content" class="cv">
+    <header class="cv-head">
+      <div>
+        <h1>{SITE.name}</h1>
+        <p class="cv-role">{l(SITE.role, lang)}</p>
+      </div>
+      <ul class="cv-contact">
+        <li><a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a></li>
+        <li><a href={localePath(lang)}>{site}</a></li>
+        <li><a href={SITE.contact.github}>{github}</a></li>
+        <li><a href={SITE.contact.linkedin}>{linkedin}</a></li>
+      </ul>
+    </header>
+
+    <div class="eu-only cv-auth">
+      <strong>{l(SITE.workAuth.title, lang)}:</strong>
+      {l(SITE.workAuth.lines, lang)!.join(' ')}
+    </div>
+    <p class="global-only cv-loc">{l(SITE.location, lang)}</p>
+
+    <section class="o-summary">
+      <h2>{t('cv.summary')}</h2>
+      <p>{l(SUMMARY, lang)}</p>
+    </section>
+
+    <div class="cv-flow">
+      <section class="cv-exp">
+        <h2>{t('cv.experience')}</h2>
+        {
+          EXPERIENCE.map((job) => (
+            <article class="job">
+              <div class="job-head">
+                <h3>
+                  {l(job.role, lang)} · {job.company}
+                </h3>
+                <span class="job-meta">
+                  {period(job.start, job.end, lang, t('experience.present'))} · {l(job.place, lang)}
+                </span>
+              </div>
+              <ul>
+                {l(job.bullets, lang)!.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </section>
+
+      <section class="cv-proj">
+        <h2>{t('cv.projects')}</h2>
+        {
+          featured.map((p) => (
+            <article class="job">
+              <div class="job-head">
+                <h3>{l(p.data.title, lang)}</h3>
+                <span class="job-meta">{p.data.stack.map((s) => TECH[s].label).join(' · ')}</span>
+              </div>
+              <p>{l(p.data.summary, lang)}</p>
+            </article>
+          ))
+        }
+      </section>
+    </div>
+
+    <section>
+      <h2>{t('cv.skills')}</h2>
+      <dl class="cv-skills">
+        {
+          SKILLS.map((g) => (
+            <div>
+              <dt>{l(g.group, lang)}</dt>
+              <dd>
+                {g.items
+                  .map((id) => (LEARNING.includes(id) ? `${TECH[id].label} (${l(LEARNING_LABEL, lang)})` : TECH[id].label))
+                  .join(', ')}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <div class="cv-cols">
+      <section>
+        <h2>{t('cv.education')}</h2>
+        <ul class="cv-edu">
+          {
+            EDUCATION.map((e) => (
+              <li>
+                <strong>{l(e.title, lang)}</strong>
+                <span>
+                  {e.org}
+                  {e.year && ` · ${e.year}`}
+                </span>
+                {e.note && <em>{l(e.note, lang)}</em>}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+      <section>
+        <h2>{t('cv.languages')}</h2>
+        <ul class="cv-edu">
+          {LANGUAGES.map((x) => (
+            <li>
+              <strong>{l(x.name, lang)}</strong> <span>{l(x.level, lang)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </main>
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLButtonElement>('[data-print]').forEach((b) => (b.onclick = () => window.print()));
+  });
+</script>
+
+<style>
+  .toolbar {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 1.5rem 1.5rem 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .toolbar-right {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .back {
+    color: var(--heading);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .cv {
+    max-width: 52rem;
+    margin: 1.5rem auto 4rem;
+    padding: 3rem 3.2rem;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .cv h1 {
+    margin: 0;
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    color: var(--heading);
+  }
+  .cv-role {
+    margin: 0.3rem 0 0;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .cv-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .cv-contact {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    text-align: right;
+    font: 500 0.78rem/1.6 var(--font-mono);
+  }
+  .cv-contact a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .cv-auth,
+  .cv-loc {
+    margin: 1.4rem 0 0;
+    padding: 0.6rem 0.8rem;
+    border-left: 2px solid var(--accent);
+    background: var(--accent-soft);
+    font-size: 0.86rem;
+  }
+  .cv-auth strong {
+    color: var(--heading);
+  }
+  .cv h2 {
+    margin: 1.8rem 0 0.7rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--border);
+    font: 700 0.72rem/1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--heading);
+  }
+  .cv p {
+    margin: 0;
+  }
+  .job + .job {
+    margin-top: 1rem;
+  }
+  .job-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+  .job h3 {
+    margin: 0;
+    font-size: 0.98rem;
+    color: var(--heading);
+  }
+  .job-meta {
+    font: 500 0.74rem/1.4 var(--font-mono);
+    color: var(--muted);
+  }
+  .job ul {
+    margin: 0.35rem 0 0;
+    padding-left: 1.1rem;
+  }
+  .job p {
+    margin-top: 0.25rem;
+  }
+  .cv-skills {
+    margin: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .cv-skills div {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: 1rem;
+  }
+  .cv-skills dt {
+    color: var(--heading);
+    font-weight: 600;
+  }
+  .cv-skills dd {
+    margin: 0;
+  }
+  .cv-cols {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+  }
+  .cv-edu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .cv-edu li {
+    display: grid;
+  }
+  .cv-edu strong {
+    color: var(--heading);
+    font-weight: 600;
+  }
+  .cv-edu span,
+  .cv-edu em {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  @media (max-width: 640px) {
+    .cv {
+      padding: 1.8rem 1.3rem;
+      border-radius: 0;
+      border-inline: 0;
+    }
+    .cv-contact {
+      text-align: left;
+    }
+    .cv-cols,
+    .cv-skills div {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+  }
+  @media print {
+    .toolbar {
+      display: none;
+    }
+    .cv {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      max-width: none;
+      font-size: 9.6pt;
+      background: #fff;
+    }
+    .cv h2 {
+      margin-top: 1.1rem;
+    }
+    .job {
+      break-inside: avoid;
+    }
+    .cv a {
+      color: inherit;
+    }
+  }
+</style>

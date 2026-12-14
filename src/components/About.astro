@@ -1,0 +1,118 @@
+---
+import { l, useT, type Lang } from '../i18n/ui';
+import { ABOUT, EDUCATION, LANGUAGES, SKILLS, LEARNING, LEARNING_LABEL } from '../data/profile';
+import { TECH } from '../data/tech';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<section id="about" class="section o-about" aria-labelledby="about-h">
+  <h2 id="about-h" class="section-title">{t('about.title')}</h2>
+  {l(ABOUT, lang)!.map((p) => <p class="lead">{p}</p>)}
+
+  <h3 class="sub">{t('about.stack')}</h3>
+  <dl class="skills">
+    {
+      SKILLS.map((g) => (
+        <div>
+          <dt>{l(g.group, lang)}</dt>
+          <dd>
+            {g.items
+              .map((id) => (LEARNING.includes(id) ? `${TECH[id].label} (${l(LEARNING_LABEL, lang)})` : TECH[id].label))
+              .join(' · ')}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <h3 class="sub">{t('about.education')}</h3>
+  <ul class="edu">
+    {
+      EDUCATION.map((e) => (
+        <li>
+          <span class="edu-title">{l(e.title, lang)}</span>
+          <span class="edu-org">
+            {e.org}
+            {e.year && ` · ${e.year}`}
+          </span>
+          {e.note && <span class="edu-note">{l(e.note, lang)}</span>}
+        </li>
+      ))
+    }
+  </ul>
+
+  <h3 class="sub">{t('about.languages')}</h3>
+  <p class="langs">
+    {LANGUAGES.map((x) => `${l(x.name, lang)} ${l(x.level, lang)}`).join(' · ')}
+  </p>
+</section>
+
+<style>
+  .lead {
+    margin: 0 0 1rem;
+    line-height: 1.7;
+  }
+  .sub {
+    margin: 2.2rem 0 0.9rem;
+    font: 600 0.72rem/1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--heading);
+  }
+  .skills {
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .skills div {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 1rem;
+  }
+  .skills dt {
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .skills dd {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--heading);
+  }
+  .edu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+  .edu li {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .edu-title {
+    color: var(--heading);
+    font-weight: 500;
+  }
+  .edu-org {
+    font: 500 0.78rem/1.4 var(--font-mono);
+    color: var(--muted);
+  }
+  .edu-note {
+    font-size: 0.88rem;
+  }
+  .langs {
+    margin: 0;
+    color: var(--heading);
+  }
+  @media (max-width: 560px) {
+    .skills div {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+</style>

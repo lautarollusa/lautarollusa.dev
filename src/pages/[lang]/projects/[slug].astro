@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectPage from '../../../components/ProjectPage.astro';
+import type { Lang } from '../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', (p) => !p.data.draft && !!p.data.caseStudy);
+  return (['es', 'ca'] as const).flatMap((lang) =>
+    projects.map((project) => ({ params: { lang, slug: project.id }, props: { project, lang } })),
+  );
+}
+const { project, lang } = Astro.props as { project: any; lang: Lang };
+---
+
+<ProjectPage lang={lang} project={project} />

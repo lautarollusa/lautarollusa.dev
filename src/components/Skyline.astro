@@ -1,0 +1,82 @@
+---
+/**
+ * Ilustraciones propias de línea (SVG). Si preferís una foto, poné el archivo en
+ * public/img/<ciudad>.jpg y cambiá este componente por un <img>.
+ */
+interface Props {
+  city: 'barcelona' | 'buenos-aires';
+  label: string;
+}
+const { city, label } = Astro.props;
+---
+
+<figure class="skyline" aria-label={label}>
+  {
+    city === 'barcelona' ? (
+      <svg viewBox="0 0 400 120" role="img" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
+          {/* edificios bajos */}
+          <path d="M4 110V82h18v28M26 110V74h14v36M44 110V88h12v22" />
+          {/* templo con torres */}
+          <path d="M60 110V86h84v24" />
+          <path d="M66 86 68 46q2-16 4 0l2 40" />
+          <path d="M80 86 82 36q2.5-18 5 0l2 50" />
+          <path d="M96 86 98 24q3-22 6 0l2 62" />
+          <path d="M101 10V3M98.5 5.5h5" />
+          <path d="M112 86 114 36q2.5-18 5 0l2 50" />
+          <path d="M128 86 130 46q2-16 4 0l2 40" />
+          <path d="M70 70h2M85 62h2M100 52h2M116 62h2M131 70h2" />
+          {/* colina */}
+          <path d="M150 110q30-20 64 0" />
+          {/* torre en forma de bala */}
+          <path d="M226 110V58q0-34 17-38 17 4 17 38v52" />
+          <path d="M226 66h34M226 80h34M226 94h34M243 22v88" opacity=".55" />
+          {/* bloques */}
+          <path d="M270 110V70h16v40M290 110V84h14v26M308 110V64h12v46" />
+          {/* edificio vela */}
+          <path d="M336 110 346 38q20 26 24 72" />
+          {/* mar */}
+          <path d="M326 116q6-3 12 0t12 0 12 0 12 0 12 0 12 0" opacity=".6" />
+          <path d="M0 110h400" />
+        </g>
+      </svg>
+    ) : (
+      <svg viewBox="0 0 400 120" role="img" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
+          {/* bloques */}
+          <path d="M4 110V72h20v38M28 110V56h16v54M48 110V80h16v30" />
+          {/* edificio con cúpula */}
+          <path d="M72 110V88h60v22M80 88v-8h44v8" />
+          <path d="M86 80q16-34 32 0" />
+          <path d="M102 50v-8M99 44h6" />
+          <path d="M80 96h4M92 96h4M108 96h4M120 96h4" opacity=".6" />
+          {/* obelisco */}
+          <path d="M193 110 196 30 200 18 204 30 207 110" />
+          <path d="M199 24h2" />
+          {/* puente con mástil */}
+          <path d="M236 100h100" />
+          <path d="M300 100 268 40" />
+          <path d="M272 47 248 100M277 57 258 100M282 66 268 100M287 75 278 100M292 84 288 100" opacity=".7" />
+          <path d="M236 106q6-3 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0" opacity=".6" />
+          {/* torres */}
+          <path d="M344 110V50h18v60M366 110V68h16v42M386 110V84h10v26" />
+          <path d="M0 110h400" />
+        </g>
+      </svg>
+    )
+  }
+</figure>
+
+<style>
+  .skyline {
+    margin: 0;
+    color: var(--muted);
+    opacity: 0.7;
+    max-width: 22rem;
+  }
+  .skyline svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

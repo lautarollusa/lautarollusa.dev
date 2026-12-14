@@ -1,0 +1,117 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import { LOCALES, OG_LOCALE, localePath, type Lang } from '../i18n/ui';
+import { SITE } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Ruta sin prefijo de idioma: '', 'cv', 'projects/x'. Sirve para hreflang y el selector. */
+  path: string;
+  /** Solo en la home en inglés: redirige según el idioma del navegador. */
+  detectLang?: boolean;
+  noindex?: boolean;
+}
+
+const { lang, title, description, path, detectLang = false, noindex = false } = Astro.props;
+const canonical = new URL(localePath(lang, path), SITE.url).href;
+---
+
+<!doctype html>
+<html lang={lang} data-theme="dark" data-region="global">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {LOCALES.map((l) => <link rel="alternate" hreflang={l} href={new URL(localePath(l, path), SITE.url).href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(localePath('en', path), SITE.url).href} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="color-scheme" content="light dark" />
+
+    {
+      detectLang && (
+        <script is:inline>
+          // Home en inglés: si el visitante nunca eligió idioma, se usa el del navegador
+          // (que por defecto es el de Windows/macOS). ?lang=en fuerza inglés: es lo que usa /en.
+          (function () {
+            try {
+              var q = new URLSearchParams(location.search);
+              var forced = q.get('lang');
+              if (forced === 'en' || forced === 'es' || forced === 'ca') {
+                localStorage.setItem('lang', forced);
+                q.delete('lang');
+                var rest = q.toString();
+                history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+              }
+              var stored = localStorage.getItem('lang');
+              var target = stored;
+              if (!target) {
+                var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+                for (var i = 0; i < langs.length; i++) {
+                  var c = String(langs[i] || '').toLowerCase().slice(0, 2);
+                  if (c === 'en' || c === 'es' || c === 'ca') { target = c; break; }
+                }
+              }
+              if (target === 'es' || target === 'ca') location.replace('/' + target + '/' + location.search + location.hash);
+            } catch (e) {}
+          })();
+        </script>
+      )
+    }
+
+    <script is:inline>
+      // Tema (claro/oscuro/sistema) y región (eu/global), antes del primer pintado.
+      (function () {
+        function region(lang) {
+          try {
+            var q = new URLSearchParams(location.search).get('region');
+            if (q === 'eu' || q === 'global') sessionStorage.setItem('region', q);
+            var forced = sessionStorage.getItem('region');
+            if (forced) return forced;
+          } catch (e) {}
+          if (lang === 'ca') return 'eu';
+          try {
+            var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+            if (/^(Europe|Atlantic\/Canary|Africa\/Ceuta)/.test(tz)) return 'eu';
+          } catch (e) {}
+          var langs = (navigator.languages || [navigator.language]).join(',');
+          if (/(^|,)(ca|es-ES|eu|gl)(-|,|$)/i.test(langs)) return 'eu';
+          return 'global';
+        }
+        function apply() {
+          var d = document.documentElement;
+          var pref = 'system';
+          try { pref = localStorage.getItem('theme') || 'system'; } catch (e) {}
+          var dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          d.dataset.theme = dark ? 'dark' : 'light';
+          d.dataset.themePref = pref;
+          d.dataset.region = region(d.lang);
+        }
+        apply();
+        if (!window.__prefsReady) {
+          window.__prefsReady = true;
+          window.__applyPrefs = apply;
+          document.addEventListener('astro:after-swap', apply);
+          matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply);
+        }
+      })();
+    </script>
+
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip" href="#content">{lang === 'en' ? 'Skip to content' : lang === 'es' ? 'Ir al contenido' : 'Anar al contingut'}</a>
+    <slot />
+  </body>
+</html>

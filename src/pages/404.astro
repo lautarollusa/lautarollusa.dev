@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base lang="en" title="404 · Lautaro Llusa" description="Page not found" path="404" noindex>
+  <main id="content" class="notfound">
+    <p class="code">404</p>
+    <h1>Page not found · Página no encontrada · Pàgina no trobada</h1>
+    <p><a href="/">lautarollusa.dev</a> · <a href="/es/">/es</a> · <a href="/ca/">/ca</a></p>
+  </main>
+</Base>
+
+<style>
+  .notfound {
+    min-height: 100vh;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+  .code {
+    font: 700 4rem/1 var(--font-mono);
+    color: var(--accent);
+    margin: 0;
+  }
+  h1 {
+    font-size: 1.1rem;
+    color: var(--heading);
+  }
+  a {
+    color: var(--heading);
+  }
+</style>

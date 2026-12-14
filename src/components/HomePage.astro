@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Sidebar from './Sidebar.astro';
+import Projects from './Projects.astro';
+import Experience from './Experience.astro';
+import About from './About.astro';
+import { l, useT, type Lang } from '../i18n/ui';
+import { SITE } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<Base lang={lang} title={`${SITE.name} · ${l(SITE.role, lang)}`} description={l(SITE.tagline, lang)!} path="" detectLang={lang === 'en'}>
+  <div class="shell">
+    <Sidebar lang={lang} />
+    <main id="content" class="main">
+      <Projects lang={lang} />
+      <Experience lang={lang} />
+      <About lang={lang} />
+      <footer class="o-footer site-footer">
+        <p>{t('footer.built')}</p>
+      </footer>
+    </main>
+  </div>
+</Base>
