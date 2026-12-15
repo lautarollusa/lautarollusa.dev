@@ -83,6 +83,8 @@ Tipo: alcanza con que coincida uno. Stack: el proyecto tiene que tener todas las
 
 El botón "Cambiar diseño" (`DesignSwitch.astro`) está en la barra lateral del original y en la barra de arriba del editorial. Cada home guarda su diseño en `localStorage.design`. El CV y los casos de estudio se muestran con el último diseño que se vio y sus links de "volver" (`data-home`) llevan a ese home. `/v2` va con `noindex` y queda fuera del sitemap, para que Google indexe un solo home.
 
+En el editorial, desde 1100 px de ancho, hay una barra fija a la izquierda con GitHub, LinkedIn y mail (`SocialRail.astro`). Para sumar otra red, agregá un `<li>` ahí y el link en `SITE.contact`.
+
 Las reglas de cada diseño cuelgan de `html[data-design]` dentro de `:where()`, así no le ganan a los estilos de los componentes. `styles/global.css` tiene solo lo que comparten los dos.
 
 ## Movimiento

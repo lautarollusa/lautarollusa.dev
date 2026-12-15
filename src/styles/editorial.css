@@ -8,6 +8,12 @@ html[data-design='editorial'] {
   --header-h: 4.5rem;
   scroll-padding-top: calc(var(--header-h) + 1rem);
 }
+/* Desde 1100 px el margen deja lugar a la barra de redes (SocialRail.astro). */
+@media (min-width: 1100px) {
+  html[data-design='editorial'] {
+    --pad: clamp(5.5rem, 6.2vw, 7rem);
+  }
+}
 
 /* Claro: papel crema y tinta negra */
 html[data-design='editorial'],

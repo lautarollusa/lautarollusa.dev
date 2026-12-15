@@ -62,6 +62,7 @@ const t = useT(lang);
     letter-spacing: 0.14em;
     color: var(--muted);
     text-decoration: none;
+    white-space: nowrap;
     transition: color 0.15s;
   }
   .topnav a:hover {
@@ -76,7 +77,10 @@ const t = useT(lang);
   .topbar-right :global(.design-switch) {
     padding: 0.55rem 0.9rem;
   }
-  @media (min-width: 1100px) {
+  .topbar-right :global(.design-switch) {
+    white-space: nowrap;
+  }
+  @media (min-width: 1280px) {
     .topnav {
       display: flex;
     }
