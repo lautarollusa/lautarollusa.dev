@@ -6,9 +6,9 @@ export const HERO = {
   pills: ['Fullstack', 'Backend', 'DevOps'],
   open: { en: 'Open to work', es: 'Disponible', ca: 'Disponible' } satisfies L,
   tagline: {
-    en: 'Building fast, clean web apps for real users.',
-    es: 'Construyo apps web rápidas y limpias para usuarios reales.',
-    ca: 'Construeixo apps web ràpides i netes per a usuaris reals.',
+    en: 'Software that holds up in production: backends, web apps and the cloud they run on.',
+    es: 'Software que aguanta en producción: backends, apps web y la nube donde corren.',
+    ca: 'Software que aguanta en producció: backends, apps web i el núvol on corren.',
   } satisfies L,
   legacy: {
     en: 'Rewriting legacy code into modern, faster systems.',
