@@ -76,7 +76,8 @@ html[data-design='classic'][data-theme='light'] {
     padding: 0 3rem;
   }
   :where(html[data-design='classic']) .main {
-    padding-top: 4.5rem;
+    /* 4.5rem menos el padding de arriba del título fijo: queda alineado con el nombre */
+    padding-top: 2.9rem;
     gap: 7rem;
   }
 }
@@ -89,16 +90,30 @@ html[data-design='classic'][data-theme='light'] {
   color: var(--heading);
 }
 
-/* En mobile el título de sección queda fijo arriba al scrollear */
-@media (max-width: 1023px) {
+/* El título de cada sección queda fijo arriba mientras se scrollea esa sección;
+   la siguiente lo empuja y toma su lugar. */
+:where(html[data-design='classic']) .section-title {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-inline: -1.5rem;
+  padding: 1.1rem 1.5rem;
+  /* Fondo sólido igual al de la página: con transparencia + blur se veía un recuadro en tema oscuro. */
+  background: var(--bg);
+}
+/* Degradé corto debajo, para que el contenido no se corte de golpe al pasar por abajo. */
+:where(html[data-design='classic']) .section-title::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 0.9rem;
+  background: linear-gradient(var(--bg), transparent);
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
   :where(html[data-design='classic']) .section-title {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    margin-inline: -1.5rem;
-    padding: 1.1rem 1.5rem;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(8px);
+    margin-bottom: 1.25rem;
+    padding-block: 1.6rem 1.1rem;
   }
 }
 
