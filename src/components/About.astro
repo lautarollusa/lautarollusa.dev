@@ -1,7 +1,8 @@
 ---
 import { l, useT, type Lang } from '../i18n/ui';
 import { ABOUT, EDUCATION, CERTIFICATIONS, LANGUAGES, SKILLS, LEARNING, LEARNING_LABEL } from '../data/profile';
-import { TECH } from '../data/tech';
+import { techLabel } from '../data/tech';
+import { SKILL_ICONS } from '../data/skill-icons';
 
 interface Props {
   lang: Lang;
@@ -15,15 +16,43 @@ const t = useT(lang);
   {l(ABOUT, lang)!.map((p) => <p class="lead">{p}</p>)}
 
   <h3 class="sub">{t('about.stack')}</h3>
+  <!-- Original: texto separado por puntos. Editorial: categoría grande y logos (ver estilos abajo). -->
   <dl class="skills">
     {
       SKILLS.map((g) => (
-        <div>
+        <div class:list={['sk-row', { plain: g.plain }]}>
           <dt>{l(g.group, lang)}</dt>
           <dd>
-            {g.items
-              .map((id) => (LEARNING.includes(id) ? `${TECH[id].label} (${l(LEARNING_LABEL, lang)})` : TECH[id].label))
-              .join(' · ')}
+            <ul class="sk-items">
+              {g.items.map((id) => {
+                const ic = g.plain ? undefined : SKILL_ICONS[id];
+                return (
+                  <li class="sk">
+                    {ic?.kind === 'brand' && (
+                      <span class="sk-ico" data-tone={ic.tone} style={`--c:#${ic.hex}`} aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                          <path d={ic.path} fill="currentColor" />
+                        </svg>
+                      </span>
+                    )}
+                    {ic?.kind === 'glyph' && (
+                      <span class="sk-ico" data-tone="mono" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                          <path d={ic.d} />
+                        </svg>
+                      </span>
+                    )}
+                    {ic?.kind === 'text' && (
+                      <span class="sk-ico sk-tile" data-tone="lift" style={`--c:#${ic.hex}`} aria-hidden="true">
+                        {ic.text}
+                      </span>
+                    )}
+                    <span class="sk-name">{techLabel(id, lang)}</span>
+                    {LEARNING.includes(id) && <span class="sk-learn">{l(LEARNING_LABEL, lang)}</span>}
+                  </li>
+                );
+              })}
+            </ul>
           </dd>
         </div>
       ))
@@ -87,12 +116,13 @@ const t = useT(lang);
     letter-spacing: 0.12em;
     color: var(--heading);
   }
+  /* ---------- stack: diseño original (texto separado por puntos) ---------- */
   .skills {
     margin: 0;
     display: grid;
     gap: 0.6rem;
   }
-  .skills div {
+  .sk-row {
     display: grid;
     grid-template-columns: 8.5rem 1fr;
     gap: 1rem;
@@ -105,6 +135,118 @@ const t = useT(lang);
     margin: 0;
     font-size: 0.92rem;
     color: var(--heading);
+  }
+  .sk-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: inline;
+  }
+  .sk {
+    display: inline;
+  }
+  /* El punto va pegado al ítem anterior: así nunca empieza una línea con "·". */
+  .sk:not(:last-child)::after {
+    content: '\00a0· ';
+  }
+  .sk-ico {
+    display: none;
+  }
+  .sk-learn::before {
+    content: ' (';
+  }
+  .sk-learn::after {
+    content: ')';
+  }
+
+  /* ---------- stack: diseño editorial (categoría grande y logos) ---------- */
+  :global([data-design='editorial']) .skills {
+    gap: 2.6rem;
+    margin-top: 0.5rem;
+  }
+  :global([data-design='editorial']) .sk-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem;
+  }
+  :global([data-design='editorial']) .skills dt {
+    font: 800 clamp(1.6rem, 2.4vw, 2.3rem)/0.95 var(--font-sans);
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  :global([data-design='editorial']) .sk-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.05rem 1.6rem;
+  }
+  :global([data-design='editorial']) .sk {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font: 500 0.7rem/1.2 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text);
+  }
+  :global([data-design='editorial']) .sk:not(:last-child)::after {
+    content: none;
+  }
+  :global([data-design='editorial']) .sk-ico {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.6rem;
+    height: 1.6rem;
+    color: var(--c, var(--heading));
+  }
+  :global([data-design='editorial']) .sk-ico svg {
+    width: 100%;
+    height: 100%;
+  }
+  :global([data-design='editorial']) .sk-ico[data-tone='mono'] {
+    color: var(--heading);
+  }
+  :global([data-design='editorial'][data-theme='dark']) .sk-ico[data-tone='lift'] {
+    color: color-mix(in oklab, var(--c) 62%, white);
+  }
+  /* Sigla en un recuadro (marcas sin logo en simple-icons) */
+  :global([data-design='editorial']) .sk-tile {
+    border: 1.5px solid currentColor;
+    border-radius: 0.3rem;
+    font: 700 0.56rem/1 var(--font-mono);
+    letter-spacing: -0.02em;
+    text-transform: none;
+  }
+  :global([data-design='editorial']) .sk-learn {
+    padding: 0.25rem 0.45rem;
+    border: 1px dashed var(--border);
+    border-radius: 999px;
+    font-size: 0.58rem;
+    color: var(--muted);
+  }
+  :global([data-design='editorial']) .sk-learn::before,
+  :global([data-design='editorial']) .sk-learn::after {
+    content: none;
+  }
+  /* Arquitectura y prácticas: sin logos, en pastillas */
+  :global([data-design='editorial']) .plain .sk-items {
+    gap: 0.55rem;
+  }
+  :global([data-design='editorial']) .plain .sk {
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+  @media (min-width: 1280px) {
+    :global([data-design='editorial']) .sk-row {
+      grid-template-columns: 13.5rem minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+    :global([data-design='editorial']) .skills dt {
+      font-size: clamp(1.5rem, 1.75vw, 2rem);
+      padding-top: 0.1rem;
+    }
   }
   .edu {
     list-style: none;
@@ -133,7 +275,7 @@ const t = useT(lang);
     color: var(--heading);
   }
   @media (max-width: 560px) {
-    .skills div {
+    .sk-row {
       grid-template-columns: 1fr;
       gap: 0.15rem;
     }

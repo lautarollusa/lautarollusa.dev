@@ -220,12 +220,44 @@ export const LANGUAGES: { name: L; level: L }[] = [
   { name: { en: 'Catalan', es: 'Catalán', ca: 'Català' }, level: { en: 'A2', es: 'A2', ca: 'A2' } },
 ];
 
-export const SKILLS: { group: L; items: TechId[] }[] = [
-  { group: { en: 'Languages', es: 'Lenguajes', ca: 'Llenguatges' }, items: ['csharp', 'typescript', 'javascript', 'python', 'sql', 'java'] },
-  { group: { en: 'Backend', es: 'Backend', ca: 'Backend' }, items: ['dotnet', 'nodejs', 'nestjs', 'typeorm', 'tcpudp', 'oauth'] },
-  { group: { en: 'Cloud & DevOps', es: 'Cloud y DevOps', ca: 'Cloud i DevOps' }, items: ['azure', 'adf', 'azfunctions', 'docker', 'terraform', 'cicd', 'linux', 'windowsserver', 'aws'] },
-  { group: { en: 'Data', es: 'Datos', ca: 'Dades' }, items: ['postgresql', 'sqlserver', 's3'] },
-  { group: { en: 'Frontend', es: 'Frontend', ca: 'Frontend' }, items: ['react', 'astro', 'blazor', 'angular'] },
+/**
+ * Stack, agrupado. Lo usan el "Sobre mí" de los dos diseños y el CV.
+ * cv: false = no va en el CV (para que entre en menos páginas).
+ * plain: true = sin logos (conceptos, no productos).
+ */
+export const SKILLS: { group: L; items: TechId[]; cv?: boolean; plain?: boolean }[] = [
+  {
+    group: { en: 'Languages', es: 'Lenguajes', ca: 'Llenguatges' },
+    items: ['csharp', 'typescript', 'javascript', 'python', 'java', 'php', 'sql', 'go', 'dart'],
+    cv: true,
+  },
+  {
+    group: { en: 'Backend', es: 'Backend', ca: 'Backend' },
+    items: ['dotnet', 'nodejs', 'nestjs', 'laravel', 'springboot', 'django', 'fastapi', 'typeorm', 'rest', 'websockets', 'tcpudp', 'oauth', 'jwt'],
+    cv: true,
+  },
+  {
+    group: { en: 'Frontend', es: 'Frontend', ca: 'Frontend' },
+    items: ['react', 'nextjs', 'angular', 'astro', 'blazor', 'tailwind', 'vue', 'nuxt', 'qwik'],
+    cv: true,
+  },
+  { group: { en: 'Mobile', es: 'Mobile', ca: 'Mòbil' }, items: ['flutter', 'reactnative'] },
+  {
+    group: { en: 'Databases', es: 'Bases de datos', ca: 'Bases de dades' },
+    items: ['sqlserver', 'postgresql', 'mysql', 'mongodb'],
+    cv: true,
+  },
+  {
+    group: { en: 'Cloud & DevOps', es: 'Cloud y DevOps', ca: 'Cloud i DevOps' },
+    items: ['azure', 'aws', 'cloudflare', 'docker', 'terraform', 'githubactions', 'linux'],
+    cv: true,
+  },
+  { group: { en: 'AI', es: 'IA', ca: 'IA' }, items: ['mcp', 'agents', 'rag', 'llmapis', 'n8n'] },
+  {
+    group: { en: 'Architecture & practices', es: 'Arquitectura y prácticas', ca: 'Arquitectura i pràctiques' },
+    items: ['solid', 'patterns', 'hexagonal', 'mvc', 'microservices', 'apigateway', 'testing', 'concurrency', 'kafka'],
+    plain: true,
+  },
 ];
 
 /** Tecnologías que estás aprendiendo: se muestran con una marca para no sobrevender. */

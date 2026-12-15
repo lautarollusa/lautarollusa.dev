@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { l, localePath, useT, type Lang } from '../i18n/ui';
-import { TECH, PROJECT_TYPES, type TechId } from '../data/tech';
+import { techLabel, PROJECT_TYPES, type TechId } from '../data/tech';
 
 interface Props {
   lang: Lang;
@@ -19,7 +19,7 @@ for (const p of projects) {
   p.data.stack.forEach((s) => techCount.set(s, (techCount.get(s) ?? 0) + 1));
 }
 const types = PROJECT_TYPES.filter((ty) => typeCount.has(ty));
-const techs = [...techCount.entries()].sort((a, b) => b[1] - a[1] || TECH[a[0]].label.localeCompare(TECH[b[0]].label)).map(([id]) => id);
+const techs = [...techCount.entries()].sort((a, b) => b[1] - a[1] || techLabel(a[0], lang).localeCompare(techLabel(b[0], lang))).map(([id]) => id);
 const VISIBLE_TECHS = 12;
 ---
 
@@ -46,7 +46,7 @@ const VISIBLE_TECHS = 12;
         {
           techs.map((id, i) => (
             <button type="button" class="chip" data-kind="stack" data-value={id} aria-pressed="false" data-extra={i >= VISIBLE_TECHS ? '' : undefined}>
-              {TECH[id].label}
+              {techLabel(id, lang)}
               <span class="count" />
             </button>
           ))
@@ -101,7 +101,7 @@ const VISIBLE_TECHS = 12;
                 </p>
               )}
               <ul class="tags" aria-label="Stack">
-                {d.stack.map((s) => <li>{TECH[s].label}</li>)}
+                {d.stack.map((s) => <li>{techLabel(s, lang)}</li>)}
               </ul>
             </div>
           </li>

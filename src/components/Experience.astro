@@ -1,7 +1,7 @@
 ---
 import { l, localePath, useT, type Lang } from '../i18n/ui';
 import { EXPERIENCE } from '../data/profile';
-import { TECH } from '../data/tech';
+import { techLabel } from '../data/tech';
 import { period } from '../data/format';
 
 interface Props {
@@ -30,7 +30,7 @@ const t = useT(lang);
             </ul>
             <ul class="tags" aria-label="Stack">
               {job.stack.map((s) => (
-                <li>{TECH[s].label}</li>
+                <li>{techLabel(s, lang)}</li>
               ))}
             </ul>
           </div>

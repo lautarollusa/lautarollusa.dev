@@ -5,7 +5,7 @@ import Controls from './Controls.astro';
 import { l, localePath, useT, LANG_LABEL, type Lang } from '../i18n/ui';
 import { SITE } from '../data/site';
 import { EXPERIENCE, SUMMARY, EDUCATION, CERTIFICATIONS, LANGUAGES, SKILLS, LEARNING, LEARNING_LABEL } from '../data/profile';
-import { TECH } from '../data/tech';
+import { techLabel } from '../data/tech';
 import { period } from '../data/format';
 
 interface Props {
@@ -83,7 +83,7 @@ const linkedin = SITE.contact.linkedin.replace('https://www.', '').replace(/\/$/
             <article class="job">
               <div class="job-head">
                 <h3>{l(p.data.title, lang)}</h3>
-                <span class="job-meta">{p.data.stack.map((s) => TECH[s].label).join(' · ')}</span>
+                <span class="job-meta">{p.data.stack.map((s) => techLabel(s, lang)).join(' · ')}</span>
               </div>
               <p>{l(p.data.summary, lang)}</p>
             </article>
@@ -96,12 +96,12 @@ const linkedin = SITE.contact.linkedin.replace('https://www.', '').replace(/\/$/
       <h2>{t('cv.skills')}</h2>
       <dl class="cv-skills">
         {
-          SKILLS.map((g) => (
+          SKILLS.filter((g) => g.cv).map((g) => (
             <div>
               <dt>{l(g.group, lang)}</dt>
               <dd>
                 {g.items
-                  .map((id) => (LEARNING.includes(id) ? `${TECH[id].label} (${l(LEARNING_LABEL, lang)})` : TECH[id].label))
+                  .map((id) => (LEARNING.includes(id) ? `${techLabel(id, lang)} (${l(LEARNING_LABEL, lang)})` : techLabel(id, lang)))
                   .join(', ')}
               </dd>
             </div>

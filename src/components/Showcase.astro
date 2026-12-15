@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { l, localePath, useT, type Lang } from '../i18n/ui';
-import { TECH } from '../data/tech';
+import { techLabel } from '../data/tech';
 import { HERO } from '../data/home';
 
 interface Props {
@@ -31,7 +31,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
               <span class="sc-num">{pad(i + 1)}</span>
               <div class="sc-main">
                 <h3 class="sc-name">{l(d.title, lang)}</h3>
-                <p class="sc-stack">{d.stack.slice(0, 5).map((s) => `[${TECH[s].label}]`).join(' · ')}</p>
+                <p class="sc-stack">{d.stack.slice(0, 5).map((s) => `[${techLabel(s, lang)}]`).join(' · ')}</p>
               </div>
               <div class="sc-side">
                 <p class="sc-summary">{l(d.summary, lang)}</p>

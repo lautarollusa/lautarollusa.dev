@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Controls from './Controls.astro';
 import { l, localePath, useT, type Lang } from '../i18n/ui';
-import { TECH } from '../data/tech';
+import { techLabel } from '../data/tech';
 import { SITE } from '../data/site';
 
 interface Props {
@@ -35,7 +35,7 @@ const title = l(d.title, lang)!;
       <p class="case-summary">{l(d.summary, lang)}</p>
 
       <ul class="tags big" aria-label={t('case.stack')}>
-        {d.stack.map((s) => <li>{TECH[s].label}</li>)}
+        {d.stack.map((s) => <li>{techLabel(s, lang)}</li>)}
       </ul>
 
       <div class="case-grid">

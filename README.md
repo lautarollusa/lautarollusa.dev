@@ -64,6 +64,10 @@ caseStudy:         # opcional: si está, la tarjeta abre /projects/<slug>
 
 Si usás una tecnología que no está en `src/data/tech.ts`, el build falla: agregala ahí primero. Así no terminás con "Nestjs" y "NestJS" como dos filtros distintos.
 
+### Stack
+
+Los grupos del stack están en `SKILLS` (`src/data/profile.ts`) y los usan el "Sobre mí" de los dos diseños y el CV. `cv: true` marca los grupos que van en el CV. Los logos del diseño editorial salen de `simple-icons` en `src/data/skill-icons.ts`. Las marcas que no están ahí (C#, Java, SQL Server, Azure, AWS) llevan una sigla en un recuadro o un ícono propio. Para algo que estás aprendiendo, sumalo a `LEARNING` y aparece con la marca "aprendiendo".
+
 ## Filtros
 
 Tipo: alcanza con que coincida uno. Stack: el proyecto tiene que tener todas las tecnologías elegidas. Los chips que darían 0 resultados se deshabilitan. El estado queda en la URL, así que podés mandar un link ya filtrado:
