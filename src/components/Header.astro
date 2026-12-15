@@ -1,5 +1,6 @@
 ---
 import Controls from './Controls.astro';
+import DesignSwitch from './DesignSwitch.astro';
 import { localePath, useT, type Lang } from '../i18n/ui';
 import { SITE } from '../data/site';
 
@@ -11,7 +12,7 @@ const t = useT(lang);
 ---
 
 <header class="topbar" data-topbar>
-  <a class="brand" href={localePath(lang)}>{SITE.name}</a>
+  <a class="brand" href={localePath(lang, 'v2')}>{SITE.name}</a>
   <nav class="topnav" aria-label={lang === 'en' ? 'Sections' : lang === 'es' ? 'Secciones' : 'Seccions'}>
     <a href="#work">{t('nav.projects')}</a>
     <a href="#experience">{t('nav.experience')}</a>
@@ -19,7 +20,8 @@ const t = useT(lang);
     <a href="#contact">{t('cta.contact')}</a>
   </nav>
   <div class="topbar-right">
-    <Controls lang={lang} path="" showSocials={false} />
+    <Controls lang={lang} path="v2" showSocials={false} />
+    <DesignSwitch lang={lang} to="classic" compact />
     <a class="btn ghost cv-link" href={localePath(lang, 'cv')}>{t('cta.cv')}</a>
   </div>
 </header>
@@ -70,7 +72,8 @@ const t = useT(lang);
     align-items: center;
     gap: 0.75rem;
   }
-  .cv-link {
+  .cv-link,
+  .topbar-right :global(.design-switch) {
     padding: 0.55rem 0.9rem;
   }
   @media (min-width: 1100px) {
@@ -81,6 +84,40 @@ const t = useT(lang);
   @media (max-width: 520px) {
     .cv-link {
       display: none;
+    }
+    /* En el celular entran marca, idioma, tema y "cambiar diseño" en una línea. */
+    .topbar {
+      gap: 0.5rem;
+    }
+    .topbar-right {
+      gap: 0.35rem;
+    }
+    .topbar-right :global(.toggles) {
+      gap: 0.35rem;
+    }
+    .topbar-right :global(.seg a),
+    .topbar-right :global(.seg button) {
+      padding-inline: 0.36rem;
+    }
+    .topbar-right :global(.design-switch) {
+      padding-inline: 0.55rem;
+    }
+  }
+  @media (max-width: 370px) {
+    .brand {
+      font-size: 0.82rem;
+    }
+  }
+  @media (max-width: 340px) {
+    .brand {
+      font-size: 0.74rem;
+    }
+    .topbar-right :global(.seg a),
+    .topbar-right :global(.seg button) {
+      padding-inline: 0.26rem;
+    }
+    .topbar-right :global(.design-switch) {
+      padding-inline: 0.45rem;
     }
   }
 </style>

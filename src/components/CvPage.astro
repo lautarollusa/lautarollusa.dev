@@ -21,7 +21,7 @@ const linkedin = SITE.contact.linkedin.replace('https://www.', '').replace(/\/$/
 
 <Base lang={lang} title={`${SITE.name} - CV (${LANG_LABEL[lang]})`} description={l(SUMMARY, lang)!} path="cv">
   <div class="toolbar">
-    <a class="back" href={localePath(lang)}>← {t('cv.back')}</a>
+    <a class="back" data-home href={localePath(lang)}>← {t('cv.back')}</a>
     <div class="toolbar-right">
       <Controls lang={lang} path="cv" showSocials={false} />
       <button type="button" class="btn" data-print>{t('cv.download')}</button>
@@ -43,8 +43,7 @@ const linkedin = SITE.contact.linkedin.replace('https://www.', '').replace(/\/$/
     </header>
 
     <div class="eu-only cv-auth">
-      <strong>{l(SITE.workAuth.title, lang)}:</strong>
-      {l(SITE.workAuth.lines, lang)!.join(' ')}
+      <strong>{l(SITE.workAuth.title, lang)}:</strong>{' '}{l(SITE.workAuth.lines, lang)!.join(' ')}
     </div>
     <p class="global-only cv-loc">{l(SITE.location, lang)}</p>
 

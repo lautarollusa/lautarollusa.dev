@@ -74,9 +74,20 @@ Tipo: alcanza con que coincida uno. Stack: el proyecto tiene que tener todas las
 
 `.github/workflows/deploy.yml` corre `astro check` y el build en cada push/PR, y despliega a Cloudflare Pages en `main`. Necesita los secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`. `.dev` exige HTTPS (HSTS preload); Cloudflare Pages lo da solo.
 
+## Dos diseños
+
+| Diseño | Rutas | Home | CSS |
+|---|---|---|---|
+| Original | `/`, `/es/`, `/ca/` | `HomePage.astro` (barra lateral) | `styles/classic.css` |
+| Editorial | `/v2`, `/es/v2`, `/ca/v2` | `EditorialHome.astro` (portada, scroll) | `styles/editorial.css` |
+
+El botón "Cambiar diseño" (`DesignSwitch.astro`) está en la barra lateral del original y en la barra de arriba del editorial. Cada home guarda su diseño en `localStorage.design`. El CV y los casos de estudio se muestran con el último diseño que se vio y sus links de "volver" (`data-home`) llevan a ese home. `/v2` va con `noindex` y queda fuera del sitemap, para que Google indexe un solo home.
+
+Las reglas de cada diseño cuelgan de `html[data-design]` dentro de `:where()`, así no le ganan a los estilos de los componentes. `styles/global.css` tiene solo lo que comparten los dos.
+
 ## Movimiento
 
-Sin librerías: `src/scripts/motion.ts` calcula cuánto avanzó cada sección en el scroll y lo deja en la variable CSS `--p` (de 0 a 1). El CSS usa `var(--p)` para mover, escalar o desenfocar.
+Solo en el diseño editorial. Sin librerías: `src/scripts/motion.ts` calcula cuánto avanzó cada sección en el scroll y lo deja en la variable CSS `--p` (de 0 a 1). El CSS usa `var(--p)` para mover, escalar o desenfocar.
 
 | Atributo | `--p` |
 |---|---|

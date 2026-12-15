@@ -1,0 +1,283 @@
+/* Diseño nuevo (editorial, /v2). Todo limitado a html[data-design='editorial']. */
+
+html[data-design='editorial'] {
+  --font-sans: 'Inter Tight Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', 'Segoe UI Mono', Menlo, Consolas, monospace;
+  --pad: clamp(1.25rem, 4.2vw, 5rem);
+  --max: 110rem;
+  --header-h: 4.5rem;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+}
+
+/* Claro: papel crema y tinta negra */
+html[data-design='editorial'],
+html[data-design='editorial'][data-theme='light'] {
+  --bg: #f3f0e9;
+  --bg-elev: #f8f6f0;
+  --card-hover: rgba(14, 13, 11, 0.035);
+  --text: #3d3b36;
+  --heading: #0e0d0b;
+  --muted: #7a766d;
+  --border: rgba(14, 13, 11, 0.15);
+  --accent: #0e0d0b;
+  --accent-soft: rgba(14, 13, 11, 0.06);
+  --accent-line: rgba(14, 13, 11, 0.45);
+  --tag-bg: transparent;
+  --grid: rgba(14, 13, 11, 0.045);
+  --ok: #1d9a57;
+  color-scheme: light;
+}
+
+/* Oscuro: la misma idea invertida */
+html[data-design='editorial'][data-theme='dark'] {
+  --bg: #0e0e0c;
+  --bg-elev: #151513;
+  --card-hover: rgba(242, 238, 229, 0.035);
+  --text: #b8b4aa;
+  --heading: #f2eee5;
+  --muted: #807c73;
+  --border: rgba(242, 238, 229, 0.14);
+  --accent: #f2eee5;
+  --accent-soft: rgba(242, 238, 229, 0.07);
+  --accent-line: rgba(242, 238, 229, 0.45);
+  --tag-bg: transparent;
+  --grid: rgba(242, 238, 229, 0.035);
+  --ok: #3fcf80;
+  color-scheme: dark;
+}
+
+:where(html[data-design='editorial']) body {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 72px 72px;
+  background-attachment: fixed;
+  color: var(--text);
+  font: 400 1rem/1.6 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+:where(html[data-design='editorial']) ::selection {
+  background: var(--heading);
+  color: var(--bg);
+}
+
+:where(html[data-design='editorial']) :focus-visible {
+  outline: 2px solid var(--heading);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- contenido ---------- */
+:where(html[data-design='editorial']) .main {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--pad) clamp(6rem, 10vw, 9rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6rem, 11vw, 10rem);
+}
+
+:where(html[data-design='editorial']) .section {
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+}
+
+:where(html[data-design='editorial']) .section-title {
+  margin: 0 0 2.5rem;
+  font: 800 clamp(2.6rem, 6.5vw, 6.2rem)/0.88 var(--font-sans);
+  letter-spacing: -0.038em;
+  text-transform: uppercase;
+  color: var(--heading);
+}
+
+/* Escritorio: título grande fijo a la izquierda, contenido a la derecha */
+@media (min-width: 1024px) {
+  :where(html[data-design='editorial']) .section {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 4rem;
+  }
+  :where(html[data-design='editorial']) .section > * {
+    grid-column: 2;
+  }
+  :where(html[data-design='editorial']) .section > .section-title {
+    grid-column: 1;
+    grid-row: 1 / span 40;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+  }
+}
+
+/* ---------- tarjetas (proyectos y experiencia) ---------- */
+:where(html[data-design='editorial']) .cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+:where(html[data-design='editorial']) .card {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.6rem 0;
+  border-top: 1px solid var(--border);
+  transition: background 0.2s, opacity 0.2s;
+}
+:where(html[data-design='editorial']) .card:first-child {
+  border-top: 0;
+  padding-top: 0.25rem;
+}
+
+@media (min-width: 640px) {
+  :where(html[data-design='editorial']) .card {
+    grid-template-columns: 9rem 1fr;
+    gap: 1.5rem;
+  }
+  /* Al pasar por una tarjeta, las demás se atenúan */
+  :where(html[data-design='editorial']) .cards:hover .card:not(:hover) {
+    opacity: 0.45;
+  }
+}
+
+:where(html[data-design='editorial']) .card-year {
+  margin: 0.3rem 0 0;
+  font: 500 0.66rem/1.6 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+:where(html[data-design='editorial']) .card-title {
+  margin: 0;
+  font: 700 1.35rem/1.2 var(--font-sans);
+  letter-spacing: -0.025em;
+  color: var(--heading);
+}
+
+:where(html[data-design='editorial']) .card-link {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: baseline;
+}
+:where(html[data-design='editorial']) .card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+:where(html[data-design='editorial']) .card-link .arrow {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: none;
+  transition: transform 0.2s;
+  transform: translateY(1px);
+}
+:where(html[data-design='editorial']) .card:hover .arrow {
+  transform: translate(3px, -2px);
+}
+
+:where(html[data-design='editorial']) .card-summary {
+  margin: 0.6rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+:where(html[data-design='editorial']) .badges {
+  margin: 0.5rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+:where(html[data-design='editorial']) .badge {
+  font: 500 0.6rem/1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--heading);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.35rem 0.55rem;
+}
+:where(html[data-design='editorial']) .badge.muted {
+  color: var(--muted);
+  border-style: dashed;
+}
+
+:where(html[data-design='editorial']) .tags {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+:where(html[data-design='editorial']) .tags li {
+  font: 500 0.6rem/1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.42rem 0.65rem;
+}
+:where(html[data-design='editorial']) .tags.big li {
+  font-size: 0.66rem;
+}
+
+/* ---------- botones ---------- */
+:where(html[data-design='editorial']) .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font: 500 0.66rem/1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--bg);
+  background: var(--heading);
+  border: 1px solid var(--heading);
+  border-radius: 999px;
+  padding: 0.8rem 1.15rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+}
+:where(html[data-design='editorial']) .btn:hover {
+  transform: translateY(-1px);
+}
+:where(html[data-design='editorial']) .btn svg {
+  width: 1rem;
+  height: 1rem;
+}
+:where(html[data-design='editorial']) .btn.ghost {
+  background: transparent;
+  color: var(--heading);
+  border-color: var(--border);
+}
+:where(html[data-design='editorial']) .btn.ghost:hover {
+  border-color: var(--heading);
+  background: var(--accent-soft);
+}
+
+@media print {
+  html[data-design='editorial'],
+  html[data-design='editorial'][data-theme] {
+    --bg: #fff;
+    --bg-elev: #fff;
+    --text: #2b2f35;
+    --heading: #111;
+    --muted: #666;
+    --border: #ddd;
+    --accent: #a14a16;
+    --accent-soft: #fbf3ee;
+    color-scheme: light;
+  }
+  :where(html[data-design='editorial']) body {
+    background-image: none;
+  }
+}

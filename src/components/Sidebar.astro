@@ -1,0 +1,227 @@
+---
+import { l, localePath, useT, type Lang } from '../i18n/ui';
+import { SITE } from '../data/site';
+import { UI_ICONS } from '../data/icons';
+import Skyline from './Skyline.astro';
+import Controls from './Controls.astro';
+import DesignSwitch from './DesignSwitch.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const city = SITE.city[lang];
+---
+
+<header class="sidebar">
+  <div>
+    <h1 class="name"><a href={localePath(lang)}>{SITE.name}</a></h1>
+    <p class="role">{l(SITE.role, lang)}</p>
+    <p class="tagline">{l(SITE.tagline, lang)}</p>
+
+    <!-- Europa: permiso de trabajo arriba de todo -->
+    <aside class="eu-only workauth" aria-label={l(SITE.workAuth.title, lang)}>
+      <p class="workauth-title">
+        <span class="flag" aria-hidden="true">🇪🇺</span>
+        {l(SITE.workAuth.title, lang)}
+      </p>
+      <ul>
+        {l(SITE.workAuth.lines, lang)!.map((line) => <li>{line}</li>)}
+      </ul>
+    </aside>
+
+    <!-- Resto del mundo: ubicación y modalidad -->
+    <p class="global-only location">{l(SITE.location, lang)}</p>
+
+    <div class="ctas">
+      <a class="btn" href={localePath(lang, 'cv')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M6 3h8l5 5v13H6z"></path><path d="M14 3v5h5M9 13h7M9 17h7"></path>
+        </svg>
+        {t('cta.cv')}
+      </a>
+      <a class="btn ghost" href={`mailto:${SITE.contact.email}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={UI_ICONS.mail}></path></svg>
+        {t('cta.contact')}
+      </a>
+      <DesignSwitch lang={lang} to="editorial" />
+    </div>
+
+    <nav class="nav" aria-label="Secciones">
+      <ul>
+        <li class="o-projects"><a href="#projects" data-spy="projects">{t('nav.projects')}</a></li>
+        <li class="o-experience"><a href="#experience" data-spy="experience">{t('nav.experience')}</a></li>
+        <li class="o-about"><a href="#about" data-spy="about">{t('nav.about')}</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="sidebar-foot">
+    {
+      city === 'auto' ? (
+        <>
+          <div class="eu-only"><Skyline city="barcelona" label="Barcelona" /></div>
+          <div class="global-only"><Skyline city="buenos-aires" label="Buenos Aires" /></div>
+        </>
+      ) : (
+        <Skyline city={city} label={city === 'barcelona' ? 'Barcelona' : 'Buenos Aires'} />
+      )
+    }
+    <Controls lang={lang} path="" />
+  </div>
+</header>
+
+<script>
+  function spy() {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-spy]'));
+    if (!links.length) return;
+    const set = (id: string) => links.forEach((a) => a.classList.toggle('active', a.dataset.spy === id));
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) set(visible[0].target.id);
+      },
+      { rootMargin: '-20% 0px -60% 0px' },
+    );
+    links.forEach((a) => {
+      const el = document.getElementById(a.dataset.spy!);
+      if (el) obs.observe(el);
+    });
+    document.addEventListener('astro:before-swap', () => obs.disconnect(), { once: true });
+  }
+  document.addEventListener('astro:page-load', spy);
+</script>
+
+<style>
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.5rem;
+  }
+  .name {
+    font-size: clamp(2.3rem, 4.5vw, 3.1rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    margin: 0;
+  }
+  .name a {
+    color: var(--heading);
+    text-decoration: none;
+  }
+  .role {
+    margin: 0.7rem 0 0;
+    color: var(--heading);
+    font-size: 1.12rem;
+    font-weight: 500;
+  }
+  .tagline {
+    margin: 1rem 0 0;
+    max-width: 24rem;
+    line-height: 1.6;
+  }
+  .location {
+    margin: 1.1rem 0 0;
+    font: 500 0.8rem/1.5 var(--font-mono);
+    color: var(--muted);
+  }
+  .workauth {
+    margin-top: 1.4rem;
+    border: 1px solid var(--accent-line);
+    background: var(--accent-soft);
+    border-radius: 0.6rem;
+    padding: 0.85rem 1rem;
+    max-width: 26rem;
+  }
+  .workauth-title {
+    margin: 0 0 0.4rem;
+    color: var(--accent);
+    font: 700 0.78rem/1.3 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+  }
+  .workauth ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .workauth li + li {
+    margin-top: 0.25rem;
+  }
+  .workauth li:first-child {
+    color: var(--heading);
+    font-weight: 500;
+  }
+  .ctas {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .nav {
+    display: none;
+    margin-top: 2.5rem;
+  }
+  .nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    color: var(--muted);
+    text-decoration: none;
+    font: 600 0.75rem/1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    transition: color 0.15s;
+  }
+  .nav a::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    transition: background 0.15s, transform 0.15s;
+  }
+  .nav a:hover,
+  .nav a.active {
+    color: var(--heading);
+  }
+  .nav a.active::before {
+    background: var(--accent);
+    border-color: var(--accent);
+    transform: scale(1.3);
+  }
+  .sidebar-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  @media (min-width: 1024px) {
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      scrollbar-width: none;
+      padding: 4.5rem 0 2.5rem;
+    }
+    .nav {
+      display: block;
+    }
+  }
+</style>

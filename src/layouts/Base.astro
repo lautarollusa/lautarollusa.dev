@@ -3,6 +3,8 @@ import { ClientRouter } from 'astro:transitions';
 import '@fontsource-variable/inter-tight';
 import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
+import '../styles/classic.css';
+import '../styles/editorial.css';
 import { LOCALES, OG_LOCALE, localePath, type Lang } from '../i18n/ui';
 import { SITE } from '../data/site';
 
@@ -15,14 +17,19 @@ interface Props {
   /** Solo en la home en inglés: redirige según el idioma del navegador. */
   detectLang?: boolean;
   noindex?: boolean;
+  /**
+   * Diseño de la página. Los homes fijan el suyo (y lo recuerdan); el CV y los casos
+   * de estudio van en 'auto' y usan el último home que se vio.
+   */
+  design?: 'classic' | 'editorial' | 'auto';
 }
 
-const { lang, title, description, path, detectLang = false, noindex = false } = Astro.props;
+const { lang, title, description, path, detectLang = false, noindex = false, design = 'auto' } = Astro.props;
 const canonical = new URL(localePath(lang, path), SITE.url).href;
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="dark" data-region="global">
+<html lang={lang} data-theme="dark" data-region="global" data-design={design === 'editorial' ? 'editorial' : 'classic'} data-design-mode={design}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -65,7 +72,9 @@ const canonical = new URL(localePath(lang, path), SITE.url).href;
                   if (c === 'en' || c === 'es' || c === 'ca') { target = c; break; }
                 }
               }
-              if (target === 'es' || target === 'ca') location.replace('/' + target + '/' + location.search + location.hash);
+              // Mantiene el resto de la ruta: / → /es/, /v2 → /es/v2.
+              var p = location.pathname === '/' ? '/' : location.pathname;
+              if (target === 'es' || target === 'ca') location.replace('/' + target + p + location.search + location.hash);
             } catch (e) {}
           })();
         </script>
@@ -100,6 +109,21 @@ const canonical = new URL(localePath(lang, path), SITE.url).href;
           d.dataset.theme = dark ? 'dark' : 'light';
           d.dataset.themePref = pref;
           d.dataset.region = region(d.lang);
+          // Diseño: los homes recuerdan el suyo; el CV y los casos de estudio usan ese.
+          try {
+            if (d.dataset.designMode === 'auto') d.dataset.design = localStorage.getItem('design') === 'editorial' ? 'editorial' : 'classic';
+            else if (d.dataset.designMode) localStorage.setItem('design', d.dataset.designMode);
+          } catch (e) {}
+        }
+        // Los links "volver" (data-home) llevan al home del diseño que se está usando.
+        function homeLinks() {
+          if (document.documentElement.dataset.design !== 'editorial') return;
+          document.querySelectorAll('a[data-home]').forEach(function (a) {
+            var u = new URL(a.href);
+            if (/\/v2\/?$/.test(u.pathname)) return;
+            u.pathname = u.pathname.replace(/\/+$/, '') + '/v2';
+            a.href = u.pathname + u.search + u.hash;
+          });
         }
         // Venimos de cambiar de idioma: la página entra con blur (ver global.css).
         try {
@@ -113,6 +137,7 @@ const canonical = new URL(localePath(lang, path), SITE.url).href;
           window.__prefsReady = true;
           window.__applyPrefs = apply;
           document.addEventListener('astro:after-swap', apply);
+          document.addEventListener('astro:page-load', homeLinks);
           matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply);
         }
       })();

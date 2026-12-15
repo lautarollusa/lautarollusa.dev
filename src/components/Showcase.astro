@@ -66,17 +66,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .sc-pin {
     padding-top: 1.5rem;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
   }
   .sc-head {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 2rem;
+    gap: 1rem 2rem;
   }
   .sc-title {
     margin: 0;
-    font: 800 clamp(2.6rem, 6.5vw, 6.2rem)/0.88 var(--font-sans);
+    font: 800 clamp(2.2rem, 6.5vw, 6.2rem)/0.88 var(--font-sans);
     letter-spacing: -0.038em;
     text-transform: uppercase;
     color: var(--heading);

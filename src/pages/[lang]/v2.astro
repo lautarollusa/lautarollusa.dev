@@ -1,0 +1,12 @@
+---
+// Diseño editorial (alternativo) en español y catalán: /es/v2, /ca/v2.
+import EditorialHome from '../../components/EditorialHome.astro';
+import type { Lang } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'es' } }, { params: { lang: 'ca' } }];
+}
+const lang = Astro.params.lang as Lang;
+---
+
+<EditorialHome lang={lang} />

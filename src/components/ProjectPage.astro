@@ -20,7 +20,7 @@ const title = l(d.title, lang)!;
 <Base lang={lang} title={`${title} · ${SITE.name}`} description={l(d.summary, lang)!} path={`projects/${project.id}`}>
   <div class="page">
     <header class="page-top">
-      <a class="back" href={localePath(lang) + '#projects'}>
+      <a class="back" data-home href={localePath(lang) + '#projects'}>
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5m6-6-6 6 6 6"></path></svg>
         {SITE.name}
       </a>
@@ -70,7 +70,7 @@ const title = l(d.title, lang)!;
 
       {d.private && <p class="note">{t('case.confidential')}</p>}
 
-      <p class="case-back"><a href={localePath(lang) + '#projects'}>← {t('case.back')}</a></p>
+      <p class="case-back"><a data-home href={localePath(lang) + '#projects'}>← {t('case.back')}</a></p>
     </main>
   </div>
 </Base>

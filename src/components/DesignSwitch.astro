@@ -1,0 +1,46 @@
+---
+/**
+ * Botón para pasar de un diseño al otro: el original (/, /es/, /ca/) y el
+ * editorial (/v2, /es/v2, /ca/v2). Recarga la página con el mismo blur que el
+ * cambio de idioma (data-blur-nav, ver Controls.astro).
+ */
+import { localePath, useT, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  to: 'classic' | 'editorial';
+  /** En pantallas angostas muestra solo el ícono. */
+  compact?: boolean;
+}
+const { lang, to, compact = false } = Astro.props;
+const t = useT(lang);
+const href = to === 'editorial' ? localePath(lang, 'v2') : localePath(lang);
+---
+
+<a class:list={['btn ghost design-switch', { compact }]} href={href} data-blur-nav data-astro-reload title={t('design.switch')}>
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+    <rect x="3" y="3" width="11" height="11" rx="1.5"></rect>
+    <rect x="10" y="10" width="11" height="11" rx="1.5"></rect>
+  </svg>
+  <span class="label">{t('design.switch')}</span>
+</a>
+
+<style>
+  .design-switch svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+  @media (max-width: 720px) {
+    .compact {
+      padding-inline: 0.7rem;
+    }
+    .compact .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+</style>

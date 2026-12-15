@@ -8,7 +8,7 @@ export default defineConfig({
   prefetch: { prefetchAll: true },
   integrations: [
     sitemap({
-      filter: (page) => !/\/en\/?$/.test(page) && !page.includes('/404'),
+      filter: (page) => !/\/en\/?$/.test(page) && !/\/v2\/?$/.test(page) && !page.includes('/404'),
       i18n: {
         defaultLocale: 'en',
         locales: { en: 'en', es: 'es', ca: 'ca' },

@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Marquee from './Marquee.astro';
+import Modernize from './Modernize.astro';
+import Showcase from './Showcase.astro';
+import Projects from './Projects.astro';
+import Experience from './Experience.astro';
+import About from './About.astro';
+import Contact from './Contact.astro';
+import { l, type Lang } from '../i18n/ui';
+import { SITE } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<Base lang={lang} title={`${SITE.name} · ${l(SITE.role, lang)}`} description={l(SITE.tagline, lang)!} path="v2" detectLang={lang === 'en'} design="editorial" noindex>
+  <Header lang={lang} />
+  <main id="content">
+    <Hero lang={lang} />
+    <Marquee lang={lang} />
+    <Modernize lang={lang} />
+    <div class="main">
+      <Showcase lang={lang} />
+      <Projects lang={lang} />
+      <Experience lang={lang} />
+      <About lang={lang} />
+    </div>
+  </main>
+  <Contact lang={lang} />
+</Base>
+
+<script>
+  import '../scripts/motion';
+</script>
