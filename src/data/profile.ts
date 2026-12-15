@@ -185,9 +185,38 @@ export const EDUCATION: Edu[] = [
   },
 ];
 
+/** `url`: link de verificación del certificado, si lo tiene. */
+export type Cert = { name: L; issuer: string; year?: string; url?: string };
+
+export const CERTIFICATIONS: Cert[] = [
+  {
+    name: {
+      en: 'EF SET English Certificate: C2 Proficient (71/100)',
+      es: 'EF SET English Certificate: C2 Proficient (71/100)',
+      ca: 'EF SET English Certificate: C2 Proficient (71/100)',
+    },
+    issuer: 'EF Education First',
+    year: '2023',
+    url: 'https://cert.efset.org/NhKhrd',
+  },
+  {
+    name: { en: 'Crash Course on Python', es: 'Crash Course on Python', ca: 'Crash Course on Python' },
+    issuer: 'Google · Coursera',
+    year: '2023',
+  },
+  {
+    name: {
+      en: 'Web Application Development with Node.js',
+      es: 'Desarrollo de Aplicaciones Web – Node.js',
+      ca: 'Desenvolupament d’Aplicacions Web amb Node.js',
+    },
+    issuer: 'Talento Tech',
+  },
+];
+
 export const LANGUAGES: { name: L; level: L }[] = [
   { name: { en: 'Spanish', es: 'Español', ca: 'Castellà' }, level: { en: 'Native', es: 'Nativo', ca: 'Nadiu' } },
-  { name: { en: 'English', es: 'Inglés', ca: 'Anglès' }, level: { en: 'C1', es: 'C1', ca: 'C1' } },
+  { name: { en: 'English', es: 'Inglés', ca: 'Anglès' }, level: { en: 'C2', es: 'C2', ca: 'C2' } },
   { name: { en: 'Catalan', es: 'Catalán', ca: 'Català' }, level: { en: 'A2', es: 'A2', ca: 'A2' } },
 ];
 

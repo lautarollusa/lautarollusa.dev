@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Controls from './Controls.astro';
 import { l, localePath, useT, LANG_LABEL, type Lang } from '../i18n/ui';
 import { SITE } from '../data/site';
-import { EXPERIENCE, SUMMARY, EDUCATION, LANGUAGES, SKILLS, LEARNING, LEARNING_LABEL } from '../data/profile';
+import { EXPERIENCE, SUMMARY, EDUCATION, CERTIFICATIONS, LANGUAGES, SKILLS, LEARNING, LEARNING_LABEL } from '../data/profile';
 import { TECH } from '../data/tech';
 import { period } from '../data/format';
 
@@ -112,23 +112,41 @@ const linkedin = SITE.contact.linkedin.replace('https://www.', '').replace(/\/$/
     </section>
 
     <div class="cv-cols">
-      <section>
-        <h2>{t('cv.education')}</h2>
-        <ul class="cv-edu">
-          {
-            EDUCATION.map((e) => (
-              <li>
-                <strong>{l(e.title, lang)}</strong>
-                <span>
-                  {e.org}
-                  {e.year && ` · ${e.year}`}
-                </span>
-                {e.note && <em>{l(e.note, lang)}</em>}
-              </li>
-            ))
-          }
-        </ul>
-      </section>
+      <div>
+        <section>
+          <h2>{t('cv.education')}</h2>
+          <ul class="cv-edu">
+            {
+              EDUCATION.map((e) => (
+                <li>
+                  <strong>{l(e.title, lang)}</strong>
+                  <span>
+                    {e.org}
+                    {e.year && ` · ${e.year}`}
+                  </span>
+                  {e.note && <em>{l(e.note, lang)}</em>}
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+        <section>
+          <h2>{t('cv.certs')}</h2>
+          <ul class="cv-edu">
+            {
+              CERTIFICATIONS.map((c) => (
+                <li>
+                  <strong>{c.url ? <a href={c.url}>{l(c.name, lang)}</a> : l(c.name, lang)}</strong>
+                  <span>
+                    {c.issuer}
+                    {c.year && ` · ${c.year}`}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
       <section>
         <h2>{t('cv.languages')}</h2>
         <ul class="cv-edu">

@@ -1,6 +1,6 @@
 ---
 import { l, useT, type Lang } from '../i18n/ui';
-import { ABOUT, EDUCATION, LANGUAGES, SKILLS, LEARNING, LEARNING_LABEL } from '../data/profile';
+import { ABOUT, EDUCATION, CERTIFICATIONS, LANGUAGES, SKILLS, LEARNING, LEARNING_LABEL } from '../data/profile';
 import { TECH } from '../data/tech';
 
 interface Props {
@@ -41,6 +41,29 @@ const t = useT(lang);
             {e.year && ` · ${e.year}`}
           </span>
           {e.note && <span class="edu-note">{l(e.note, lang)}</span>}
+        </li>
+      ))
+    }
+  </ul>
+
+  <h3 class="sub">{t('about.certs')}</h3>
+  <ul class="edu">
+    {
+      CERTIFICATIONS.map((c) => (
+        <li>
+          <span class="edu-title">
+            {c.url ? (
+              <a href={c.url} target="_blank" rel="noreferrer">
+                {l(c.name, lang)}
+              </a>
+            ) : (
+              l(c.name, lang)
+            )}
+          </span>
+          <span class="edu-org">
+            {c.issuer}
+            {c.year && ` · ${c.year}`}
+          </span>
         </li>
       ))
     }
