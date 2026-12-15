@@ -1,0 +1,74 @@
+---
+import { l, type Lang } from '../i18n/ui';
+import { MARQUEE } from '../data/home';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const rows = MARQUEE.map((r) => l(r, lang)!);
+// Se repite para que la franja nunca quede corta mientras se desplaza.
+const REPEAT = 4;
+---
+
+<section class="marquee" data-progress="through" aria-label={rows.flat().join(', ')}>
+  {
+    rows.map((words, i) => (
+      <div class={`row row-${i}`} aria-hidden="true">
+        <div class="track">
+          {Array.from({ length: REPEAT }, () =>
+            words.map((w) => (
+              <span class="word">
+                {w}
+                <span class="sep">✦</span>
+              </span>
+            )),
+          )}
+        </div>
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .marquee {
+    padding: clamp(3rem, 8vw, 6rem) 0;
+    border-block: 1px solid var(--border);
+    overflow: clip;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .row {
+    white-space: nowrap;
+  }
+  .track {
+    display: inline-flex;
+    will-change: transform;
+  }
+  .word {
+    display: inline-flex;
+    align-items: center;
+    font: 800 clamp(2.6rem, 8vw, 7.5rem)/1 var(--font-sans);
+    letter-spacing: -0.038em;
+    text-transform: uppercase;
+    color: var(--heading);
+  }
+  /* Sin contorno: la fuente variable tiene trazos superpuestos y el stroke los muestra. */
+  .row-1 .word {
+    color: color-mix(in srgb, var(--heading) 16%, transparent);
+  }
+  .sep {
+    font-size: 0.32em;
+    margin: 0 0.7em;
+    color: var(--muted);
+  }
+  /* Una franja va a la izquierda y la otra a la derecha, siguiendo el scroll. */
+  @media (prefers-reduced-motion: no-preference) {
+    .row-0 .track {
+      transform: translate3d(calc(var(--p, 0.5) * -30%), 0, 0);
+    }
+    .row-1 .track {
+      transform: translate3d(calc(-30% + var(--p, 0.5) * 30%), 0, 0);
+    }
+  }
+</style>

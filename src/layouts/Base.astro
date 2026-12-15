@@ -1,5 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/inter-tight';
+import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
 import { LOCALES, OG_LOCALE, localePath, type Lang } from '../i18n/ui';
 import { SITE } from '../data/site';
@@ -91,6 +93,7 @@ const canonical = new URL(localePath(lang, path), SITE.url).href;
         }
         function apply() {
           var d = document.documentElement;
+          d.classList.add('js');
           var pref = 'system';
           try { pref = localStorage.getItem('theme') || 'system'; } catch (e) {}
           var dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -98,6 +101,13 @@ const canonical = new URL(localePath(lang, path), SITE.url).href;
           d.dataset.themePref = pref;
           d.dataset.region = region(d.lang);
         }
+        // Venimos de cambiar de idioma: la página entra con blur (ver global.css).
+        try {
+          if (sessionStorage.getItem('lang-blur')) {
+            sessionStorage.removeItem('lang-blur');
+            document.documentElement.classList.add('lang-enter');
+          }
+        } catch (e) {}
         apply();
         if (!window.__prefsReady) {
           window.__prefsReady = true;

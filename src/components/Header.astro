@@ -1,0 +1,86 @@
+---
+import Controls from './Controls.astro';
+import { localePath, useT, type Lang } from '../i18n/ui';
+import { SITE } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<header class="topbar" data-topbar>
+  <a class="brand" href={localePath(lang)}>{SITE.name}</a>
+  <nav class="topnav" aria-label={lang === 'en' ? 'Sections' : lang === 'es' ? 'Secciones' : 'Seccions'}>
+    <a href="#work">{t('nav.projects')}</a>
+    <a href="#experience">{t('nav.experience')}</a>
+    <a href="#about">{t('nav.about')}</a>
+    <a href="#contact">{t('cta.contact')}</a>
+  </nav>
+  <div class="topbar-right">
+    <Controls lang={lang} path="" showSocials={false} />
+    <a class="btn ghost cv-link" href={localePath(lang, 'cv')}>{t('cta.cv')}</a>
+  </div>
+</header>
+
+<style>
+  .topbar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--header-h);
+    padding: 0 var(--pad);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    transition: background-color 0.3s, border-color 0.3s, backdrop-filter 0.3s;
+    border-bottom: 1px solid transparent;
+  }
+  .topbar[data-scrolled] {
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom-color: var(--border);
+  }
+  .brand {
+    font: 650 0.95rem/1 var(--font-sans);
+    letter-spacing: -0.01em;
+    color: var(--heading);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .topnav {
+    display: none;
+    gap: 2rem;
+  }
+  .topnav a {
+    font: 500 0.7rem/1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .topnav a:hover {
+    color: var(--heading);
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .cv-link {
+    padding: 0.55rem 0.9rem;
+  }
+  @media (min-width: 1100px) {
+    .topnav {
+      display: flex;
+    }
+  }
+  @media (max-width: 520px) {
+    .cv-link {
+      display: none;
+    }
+  }
+</style>

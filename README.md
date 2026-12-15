@@ -74,6 +74,20 @@ Tipo: alcanza con que coincida uno. Stack: el proyecto tiene que tener todas las
 
 `.github/workflows/deploy.yml` corre `astro check` y el build en cada push/PR, y despliega a Cloudflare Pages en `main`. Necesita los secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`. `.dev` exige HTTPS (HSTS preload); Cloudflare Pages lo da solo.
 
+## Movimiento
+
+Sin librerías: `src/scripts/motion.ts` calcula cuánto avanzó cada sección en el scroll y lo deja en la variable CSS `--p` (de 0 a 1). El CSS usa `var(--p)` para mover, escalar o desenfocar.
+
+| Atributo | `--p` |
+|---|---|
+| `data-progress="exit"` | 0 arriba de todo, 1 cuando la sección salió por arriba (portada) |
+| `data-progress="through"` | 0 cuando asoma por abajo, 1 cuando se fue por arriba (franjas, código, contacto) |
+| `data-progress="pin"` | 0 a 1 mientras la sección queda fija (proyectos destacados, solo en escritorio) |
+
+Los títulos, tarjetas y pasos entran con fade y blur al aparecer. Al cambiar de idioma la página sale con blur y la nueva entra igual (`Controls.astro` + `Base.astro` + `global.css`). Con "reducir movimiento" activado en el sistema no se anima nada, y sin JavaScript todo se ve estático.
+
+Los textos de la portada, las franjas, "Legacy → Modern" y el contacto están en `src/data/home.ts`.
+
 ## Ilustraciones
 
 Las ciudades son SVG propios en `src/components/Skyline.astro`. Si querés una foto, ponela en `public/img/` y reemplazá el SVG por un `<img>`. Usá una foto tuya o con licencia libre (Unsplash, Wikimedia Commons).

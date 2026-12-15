@@ -1,0 +1,402 @@
+---
+import Skyline from './Skyline.astro';
+import { l, type Lang } from '../i18n/ui';
+import { SITE } from '../data/site';
+import { HERO } from '../data/home';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const [first, ...rest] = SITE.name.split(' ');
+const city = SITE.city[lang];
+const CITIES = {
+  'buenos-aires': { label: 'Buenos Aires', coords: '34.60° S · 58.38° W' },
+  barcelona: { label: 'Barcelona', coords: '41.39° N · 2.17° E' },
+} as const;
+const scenes = city === 'auto' ? (['barcelona', 'buenos-aires'] as const) : ([city] as const);
+const sceneClass = (c: keyof typeof CITIES) => (city !== 'auto' ? 'scene' : c === 'barcelona' ? 'scene eu-only' : 'scene global-only');
+---
+
+<section class="hero" data-progress="exit" aria-labelledby="hero-name">
+  <div class="hero-grid">
+    <div class="hero-left">
+      <p class="display h-display">
+        {HERO.display.map((w) => <span class="line"><span>{w}</span></span>)}
+      </p>
+      <ul class="pills h-pills">
+        {HERO.pills.map((p) => <li>{p}</li>)}
+      </ul>
+      <div class="frame h-frame">
+        <span class="tick" aria-hidden="true"></span>
+        <div class="frame-inner">
+          {
+            scenes.map((c) => (
+              <div class={sceneClass(c)}>
+                <span class="scene-label mono">{CITIES[c].label}</span>
+                <span class="scene-coords mono">{CITIES[c].coords}</span>
+                <Skyline city={c} label={CITIES[c].label} />
+              </div>
+            ))
+          }
+        </div>
+      </div>
+      <div class="note h-note">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 12h17m-6-6 6 6-6 6"></path></svg>
+        <p class="mono">{l(HERO.note, lang)}</p>
+      </div>
+      <p class="mono credit h-credit">{l(HERO.credit, lang)}</p>
+    </div>
+
+    <div class="hero-right">
+      <div class="meta h-meta">
+        <p class="status"><span class="dot" aria-hidden="true"></span>{l(HERO.open, lang)}</p>
+        <p class="mono idx">01/</p>
+        <p class="mono global-only">Buenos Aires · UTC−3</p>
+        <p class="mono eu-only">
+          <span class="strong">{l(SITE.workAuth.title, lang)}</span><br />
+          {l(SITE.workAuth.lines, lang)![0]}
+        </p>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="copy mono h-copy">
+          <p class="strong">{l(HERO.tagline, lang)}</p>
+          <p class="strong">{l(HERO.legacy, lang)}</p>
+          <p>
+            {l(HERO.freelance, lang)}<br />
+            {l(HERO.based, lang)}
+          </p>
+        </div>
+        <h1 id="hero-name" class="display name h-name">
+          <span class="line"><span>{first}</span></span>
+          <span class="line"><span>{rest.join(' ')}</span></span>
+        </h1>
+        <p class="mono h-portfolio">{l(HERO.portfolio, lang)}</p>
+        <a class="btn ghost h-cta" href="#work">
+          {l(HERO.cta, lang)}
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 7l10 10M17 9v8H9"></path></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-foot mono">
+    <span class="scroll-hint" aria-hidden="true">Scroll</span>
+    <span>Buenos Aires <span data-clock></span></span>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    padding: calc(var(--header-h) + clamp(1.5rem, 6vh, 4.5rem)) var(--pad) 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    overflow: clip;
+  }
+  .hero-grid {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+  .hero-left,
+  .hero-right {
+    display: contents;
+  }
+  /* Orden en mobile: lo importante primero. */
+  .h-display { order: 1; }
+  .h-pills { order: 2; }
+  .h-meta { order: 3; }
+  .h-name { order: 4; }
+  .h-copy { order: 5; }
+  .h-frame { order: 6; }
+  .h-cta { order: 7; }
+  .h-note { order: 8; }
+  .h-portfolio { order: 9; }
+  .h-credit { order: 10; }
+  .hero-bottom {
+    display: contents;
+  }
+
+  .display {
+    margin: 0;
+    font: 800 clamp(3rem, 7.2vw, 8.6rem)/0.86 var(--font-sans);
+    letter-spacing: -0.038em;
+    text-transform: uppercase;
+    color: var(--heading);
+  }
+  /* Recorta solo arriba y abajo (para la animación de entrada): con el
+     letter-spacing negativo, un overflow hidden comería la última letra. */
+  .line {
+    display: block;
+    clip-path: inset(0 -0.5em);
+  }
+  .line > span {
+    display: block;
+  }
+
+  .pills {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .pills li,
+  .status {
+    font: 500 0.62rem/1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.55rem 0.85rem;
+  }
+
+  .frame {
+    position: relative;
+    border: 1px solid var(--border);
+    aspect-ratio: 8 / 3;
+    max-width: 48rem;
+    overflow: hidden;
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+      var(--bg-elev);
+  }
+  .tick {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-top: 1px solid var(--muted);
+    border-left: 1px solid var(--muted);
+    z-index: 2;
+  }
+  .frame-inner {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 85%;
+    will-change: transform;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+  }
+  .scene :global(.skyline) {
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    bottom: 0;
+    max-width: none;
+    color: var(--heading);
+    opacity: 0.85;
+  }
+  .scene-label,
+  .scene-coords {
+    position: absolute;
+    font-size: 0.58rem;
+  }
+  .scene-label {
+    top: 0.62rem;
+    left: 1.8rem;
+    color: var(--heading);
+  }
+  .scene-coords {
+    top: 0.62rem;
+    right: 0.9rem;
+  }
+
+  .note {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    color: var(--heading);
+  }
+  .note svg {
+    width: 1.3rem;
+    flex: none;
+    margin-top: -0.2rem;
+  }
+  .note p {
+    margin: 0;
+    max-width: 38ch;
+  }
+
+  .mono {
+    margin: 0;
+    font: 500 0.68rem/1.6 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+  }
+  .strong {
+    color: var(--heading);
+  }
+  .copy {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 46ch;
+  }
+  .copy p {
+    margin: 0;
+  }
+
+  .meta {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--heading);
+  }
+  .dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent);
+    animation: pulse 2.4s ease-out infinite;
+  }
+  @keyframes pulse {
+    70% {
+      box-shadow: 0 0 0 0.45rem transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+  .idx {
+    color: var(--heading);
+  }
+
+  .h-cta {
+    align-self: flex-start;
+  }
+  .h-cta svg {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .hero-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .scroll-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .scroll-hint::before {
+    content: '';
+    width: 2.2rem;
+    height: 1px;
+    background: currentColor;
+    transform-origin: left;
+    animation: hint 2.2s ease-in-out infinite;
+  }
+  @keyframes hint {
+    0%,
+    100% {
+      transform: scaleX(0.3);
+    }
+    50% {
+      transform: scaleX(1);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 3rem;
+    }
+    .hero-left,
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 1.7rem;
+    }
+    .hero-left > *,
+    .hero-right > *,
+    .hero-bottom > * {
+      order: 0;
+    }
+    .hero-right {
+      align-items: flex-end;
+      justify-content: space-between;
+      text-align: right;
+    }
+    .hero-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1.5rem;
+    }
+    .meta {
+      justify-items: end;
+    }
+    .copy {
+      justify-items: end;
+    }
+    .h-cta {
+      align-self: flex-end;
+    }
+    .credit {
+      margin-top: auto;
+    }
+  }
+
+  /* ---- movimiento ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .line > span {
+      animation: rise 1s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+    }
+    :global(html.js) .line + .line > span {
+      animation-delay: 0.08s;
+    }
+    :global(html.js) .name .line > span {
+      animation-delay: 0.22s;
+    }
+    :global(html.js) .name .line + .line > span {
+      animation-delay: 0.3s;
+    }
+    @keyframes rise {
+      from {
+        transform: translateY(105%);
+      }
+    }
+
+    /* Al bajar: el título sube, el nombre se corre, el cuadro hace zoom y todo se desenfoca. */
+    .h-display {
+      transform: translate3d(0, calc(var(--p, 0) * -14vh), 0);
+    }
+    .h-name {
+      transform: translate3d(calc(var(--p, 0) * 9vw), 0, 0);
+    }
+    .frame-inner {
+      transform: scale(calc(1 + var(--p, 0) * 0.3));
+    }
+    .hero-grid {
+      opacity: calc(1 - var(--p, 0) * 1.15);
+      filter: blur(calc(var(--p, 0) * 10px));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dot,
+    .scroll-hint::before {
+      animation: none;
+    }
+  }
+</style>

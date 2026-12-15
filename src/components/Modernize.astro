@@ -1,0 +1,265 @@
+---
+import { getCollection } from 'astro:content';
+import { l, localePath, type Lang } from '../i18n/ui';
+import { MODERNIZE } from '../data/home';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const [from, to] = l(MODERNIZE.title, lang)!.split(' → ');
+
+const all = await getCollection('projects', (p) => !p.data.draft);
+const proof = MODERNIZE.proofIds.map((id) => all.find((p) => p.id === id)).filter((p) => p !== undefined);
+
+// Ejemplo ilustrativo: el mismo cambio que se hace en una reescritura real.
+const LEGACY = `// callbacks, SQL armado a mano, sin tipos
+function getOpenOrders(id, cb) {
+  db.query("SELECT * FROM orders WHERE user=" + id,
+    function (err, rows) {
+      if (err) return cb(err);
+      var open = [];
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i].status == "open") open.push(rows[i]);
+      }
+      cb(null, open);
+    });
+}`;
+const MODERN = `// tipado, parametrizado, async
+async function getOpenOrders(id: number): Promise<Order[]> {
+  return db.query<Order>(
+    'SELECT * FROM orders WHERE user = $1 AND status = $2',
+    [id, 'open'],
+  );
+}`;
+const comment = { en: 'hand-built SQL, callbacks, no types', es: 'SQL armado a mano, callbacks, sin tipos', ca: 'SQL fet a mà, callbacks, sense tipus' };
+const comment2 = { en: 'typed, parameterized, async', es: 'tipado, parametrizado, async', ca: 'tipat, parametritzat, async' };
+const lines = (code: string, c: string) =>
+  code
+    .replace(/^\/\/ .*$/m, `// ${c}`)
+    .split('\n')
+    .map((t) => ({ t, muted: t.trim().startsWith('//') }));
+const legacy = lines(LEGACY, l(comment, lang)!);
+const modern = lines(MODERN, l(comment2, lang)!);
+---
+
+<section id="modern" class="modern" aria-labelledby="modern-h">
+  <div class="m-head">
+    <h2 id="modern-h" class="m-title" data-reveal>
+      <span>{from}</span>
+      <span>→ {to}</span>
+    </h2>
+    <p class="m-lead" data-reveal>{l(MODERNIZE.lead, lang)}</p>
+  </div>
+
+  <div class="m-body">
+    <div class="code" data-progress="through" style={`--n: ${modern.length}`}>
+      <div class="pane legacy">
+        <span class="pane-tag">{l(MODERNIZE.before, lang)}</span>
+        <pre><code>{legacy.map((ln) => <span class:list={['ln', { muted: ln.muted }]}>{ln.t}</span>)}</code></pre>
+      </div>
+      <div class="pane modern-pane">
+        <span class="pane-tag">{l(MODERNIZE.after, lang)}</span>
+        <pre><code>{modern.map((ln, i) => <span class:list={['ln', { muted: ln.muted }]} style={`--i: ${i}`}>{ln.t}</span>)}</code></pre>
+      </div>
+    </div>
+
+    <ol class="steps">
+      {
+        MODERNIZE.steps.map((s, i) => (
+          <li data-reveal>
+            <span class="step-n">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{l(s.title, lang)}</h3>
+            <p>{l(s.text, lang)}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="proof" data-reveal>
+      <p class="proof-label">{l(MODERNIZE.proof, lang)}</p>
+      <ul>
+        {
+          proof.map((p) => (
+            <li>
+              <a href={localePath(lang, `projects/${p.id}`)}>
+                {l(p.data.title, lang)}
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .modern {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: clamp(6rem, 12vw, 10rem) var(--pad);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+  }
+  .m-title {
+    margin: 0;
+    font: 800 clamp(2.8rem, 7vw, 7rem)/0.88 var(--font-sans);
+    letter-spacing: -0.038em;
+    text-transform: uppercase;
+    color: var(--heading);
+  }
+  .m-title span {
+    display: block;
+  }
+  .m-lead {
+    margin: 1.75rem 0 0;
+    max-width: 30rem;
+    font-size: 1.08rem;
+    line-height: 1.65;
+  }
+
+  .code {
+    --w: clamp(0, calc((var(--p, 1) - 0.18) / 0.36), 1);
+    position: relative;
+    display: grid;
+    gap: 1rem;
+  }
+  .pane {
+    position: relative;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    padding: 2.6rem 1.25rem 1.4rem;
+  }
+  .pane-tag {
+    position: absolute;
+    top: 0.8rem;
+    left: 1.25rem;
+    font: 500 0.6rem/1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+  }
+  .modern-pane .pane-tag {
+    color: var(--ok);
+  }
+  .pane pre {
+    margin: 0;
+    font: 400 clamp(0.68rem, 1.6vw, 0.8rem)/1.7 var(--font-mono);
+    color: var(--heading);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .ln {
+    display: block;
+    min-height: 1.7em;
+  }
+  .ln.muted {
+    color: var(--muted);
+  }
+
+  /* Con movimiento, según el scroll: el código viejo se tacha y se desenfoca,
+     y el nuevo aparece línea por línea (--i es el número de línea). */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .legacy {
+      opacity: calc(1 - var(--w) * 0.55);
+      filter: blur(calc(var(--w) * 1.4px));
+    }
+    :global(html.js) .legacy .ln:not(.muted) {
+      text-decoration: line-through;
+      text-decoration-thickness: 1px;
+      text-decoration-color: color-mix(in srgb, var(--heading) calc(var(--w) * 70%), transparent);
+    }
+    :global(html.js) .modern-pane .ln {
+      --s: clamp(0, calc(var(--w) * (var(--n) + 1) - var(--i)), 1);
+      opacity: var(--s);
+      transform: translate3d(calc((1 - var(--s)) * -0.8rem), 0, 0);
+    }
+  }
+
+  .steps {
+    list-style: none;
+    margin: 3.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    column-gap: 1rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .step-n {
+    grid-row: span 2;
+    font: 500 0.7rem/1.9 var(--font-mono);
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+  .steps h3 {
+    margin: 0;
+    font: 750 1.6rem/1.1 var(--font-sans);
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--heading);
+  }
+  .steps p {
+    margin: 0.5rem 0 0;
+    max-width: 38rem;
+  }
+
+  .proof {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .proof-label {
+    margin: 0 0 0.9rem;
+    font: 500 0.66rem/1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+  }
+  .proof ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .proof a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font: 500 0.85rem/1 var(--font-sans);
+    color: var(--heading);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.6rem 0.9rem;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .proof a:hover {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+  }
+  .proof svg {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+
+  @media (min-width: 1024px) {
+    .modern {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 4rem;
+    }
+    .m-head {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      align-self: start;
+    }
+  }
+</style>

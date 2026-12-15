@@ -1,0 +1,133 @@
+---
+import { l, localePath, useT, type Lang } from '../i18n/ui';
+import { SITE } from '../data/site';
+import { CONTACT } from '../data/home';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const links = [
+  { href: SITE.contact.linkedin, label: 'LinkedIn', external: true },
+  { href: SITE.contact.github, label: 'GitHub', external: true },
+  { href: localePath(lang, 'cv'), label: t('cta.cv'), external: false },
+];
+---
+
+<footer id="contact" class="contact" data-progress="through" aria-labelledby="contact-h">
+  <h2 id="contact-h" class="c-title">{l(CONTACT.title, lang)}</h2>
+  <div class="c-grid">
+    <p class="c-lead">{l(CONTACT.lead, lang)}</p>
+    <div class="c-links">
+      <a class="c-mail" href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>
+      <ul>
+        {
+          links.map((x) => (
+            <li>
+              <a href={x.href} target={x.external ? '_blank' : undefined} rel={x.external ? 'noreferrer' : undefined}>
+                {x.label} ↗
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+  <div class="c-foot">
+    <span>© {new Date().getFullYear()} {SITE.name}</span>
+    <span>{t('footer.built')}</span>
+  </div>
+</footer>
+
+<style>
+  .contact {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: clamp(5rem, 10vw, 8rem) var(--pad) 1.5rem;
+    border-top: 1px solid var(--border);
+    overflow: clip;
+  }
+  .c-title {
+    margin: 0;
+    font: 800 clamp(3.6rem, 15vw, 15rem)/0.82 var(--font-sans);
+    letter-spacing: -0.038em;
+    text-transform: uppercase;
+    color: var(--heading);
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .c-title {
+      transform: translate3d(calc((0.6 - var(--p, 0.6)) * 25%), 0, 0);
+    }
+  }
+  .c-grid {
+    margin-top: 3rem;
+    display: grid;
+    gap: 2rem;
+  }
+  .c-lead {
+    margin: 0;
+    max-width: 26rem;
+    font: 500 0.72rem/1.7 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+  }
+  .c-mail {
+    display: inline-block;
+    font: 700 clamp(1.4rem, 3.4vw, 2.8rem)/1.1 var(--font-sans);
+    letter-spacing: -0.03em;
+    color: var(--heading);
+    text-decoration: none;
+    border-bottom: 2px solid var(--heading);
+    padding-bottom: 0.15rem;
+    word-break: break-all;
+    transition: opacity 0.15s;
+  }
+  .c-mail:hover {
+    opacity: 0.7;
+  }
+  .c-links ul {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .c-links ul a {
+    display: inline-block;
+    font: 500 0.66rem/1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--heading);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.65rem 1rem;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .c-links ul a:hover {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+  }
+  .c-foot {
+    margin-top: clamp(4rem, 8vw, 6rem);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    font: 500 0.62rem/1.6 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+  }
+  @media (min-width: 1024px) {
+    .c-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 4rem;
+      align-items: end;
+    }
+  }
+</style>

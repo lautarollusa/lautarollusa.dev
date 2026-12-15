@@ -84,11 +84,24 @@ const socials = [
         sync();
       };
     });
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) => {
-      a.addEventListener('click', () => {
+      a.addEventListener('click', (e) => {
         try {
           localStorage.setItem('lang', a.dataset.lang!);
         } catch {}
+        if (a.getAttribute('aria-current') === 'true') {
+          e.preventDefault();
+          return;
+        }
+        // Blur out, y la página nueva entra con blur in (Base.astro + global.css).
+        if (reduce.matches || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        try {
+          sessionStorage.setItem('lang-blur', '1');
+        } catch {}
+        document.documentElement.classList.add('lang-leave');
+        setTimeout(() => location.assign(a.href), 300);
       });
     });
     sync();
@@ -100,6 +113,10 @@ const socials = [
     });
   }
   document.addEventListener('astro:page-load', initControls);
+  // Si se vuelve con "atrás" y el navegador restaura la página, sacarle el blur.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) document.documentElement.classList.remove('lang-leave');
+  });
 </script>
 
 <style>

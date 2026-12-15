@@ -1,0 +1,201 @@
+---
+import { getCollection } from 'astro:content';
+import { l, localePath, useT, type Lang } from '../i18n/ui';
+import { TECH } from '../data/tech';
+import { HERO } from '../data/home';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const items = (await getCollection('projects', (p) => p.data.featured && !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section id="work" class="showcase o-projects" data-showcase data-progress="pin" style={`--n: ${items.length}`} aria-labelledby="work-h">
+  <div class="sc-pin">
+    <header class="sc-head">
+      <h2 id="work-h" class="sc-title">{l(HERO.cta, lang)}</h2>
+      <p class="sc-count"><span data-sc-index>01</span> / {pad(items.length)}</p>
+    </header>
+
+    <ol class="sc-list">
+      {
+        items.map((p, i) => {
+          const d = p.data;
+          const href = d.caseStudy ? localePath(lang, `projects/${p.id}`) : (d.demo ?? d.repo);
+          return (
+            <li class="sc-item" data-sc-item={i}>
+              <span class="sc-num">{pad(i + 1)}</span>
+              <div class="sc-main">
+                <h3 class="sc-name">{l(d.title, lang)}</h3>
+                <p class="sc-stack">{d.stack.slice(0, 5).map((s) => `[${TECH[s].label}]`).join(' · ')}</p>
+              </div>
+              <div class="sc-side">
+                <p class="sc-summary">{l(d.summary, lang)}</p>
+                <p class="sc-meta">
+                  {d.year}
+                  {d.private && <> · {t('projects.private')}</>}
+                </p>
+                {href && (
+                  <a class="btn ghost" href={href}>
+                    {t('projects.caseStudy')}
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                  </a>
+                )}
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
+
+    <div class="sc-foot" aria-hidden="true">
+      <span class="sc-bar"><span></span></span>
+      <span class="sc-hint">{lang === 'en' ? 'Scroll to browse' : lang === 'es' ? 'Bajá para ver más' : 'Baixa per veure’n més'}</span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .showcase {
+    border-top: 1px solid var(--border);
+  }
+  .sc-pin {
+    padding-top: 1.5rem;
+    display: grid;
+    gap: 2rem;
+  }
+  .sc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+  }
+  .sc-title {
+    margin: 0;
+    font: 800 clamp(2.6rem, 6.5vw, 6.2rem)/0.88 var(--font-sans);
+    letter-spacing: -0.038em;
+    text-transform: uppercase;
+    color: var(--heading);
+    max-width: 10ch;
+  }
+  .sc-count,
+  .sc-num,
+  .sc-stack,
+  .sc-meta,
+  .sc-hint {
+    margin: 0;
+    font: 500 0.68rem/1.6 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+  }
+  .sc-count {
+    font-size: 0.8rem;
+    color: var(--heading);
+    white-space: nowrap;
+  }
+  .sc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+  .sc-item {
+    display: grid;
+    gap: 1rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .sc-name {
+    margin: 0 0 0.6rem;
+    font: 750 clamp(1.9rem, 4.2vw, 4rem)/0.95 var(--font-sans);
+    letter-spacing: -0.04em;
+    color: var(--heading);
+  }
+  .sc-summary {
+    margin: 0 0 0.9rem;
+    max-width: 34rem;
+  }
+  .sc-side .btn {
+    margin-top: 1.25rem;
+  }
+  .sc-side svg {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+  .sc-foot {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .sc-item {
+      grid-template-columns: 4rem minmax(0, 1.3fr) minmax(0, 1fr);
+      column-gap: 2rem;
+      align-items: start;
+    }
+  }
+
+  /* Escritorio con movimiento: la sección queda fija y el scroll elige el proyecto. */
+  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .showcase {
+      height: calc(var(--n) * 75vh + 100vh);
+    }
+    :global(html.js) .sc-pin {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: calc(var(--header-h) + 1.5rem) 0 2rem;
+      grid-template-rows: auto 1fr auto;
+    }
+    :global(html.js) .sc-list {
+      position: relative;
+      align-self: center;
+    }
+    :global(html.js) .sc-item {
+      grid-area: 1 / 1;
+      border-top: 0;
+      opacity: 0;
+      filter: blur(10px);
+      transform: translate3d(0, 2.5rem, 0);
+      visibility: hidden;
+      transition:
+        opacity 0.45s ease,
+        filter 0.45s ease,
+        transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1),
+        visibility 0s linear 0.45s;
+    }
+    :global(html.js) .sc-item[data-active] {
+      opacity: 1;
+      filter: none;
+      transform: none;
+      visibility: visible;
+      transition-delay: 0.1s, 0.1s, 0.1s, 0s;
+    }
+    :global(html.js) .sc-item[data-active] .sc-name {
+      font-size: clamp(2.6rem, 6vw, 6.5rem);
+    }
+    :global(html.js) .sc-foot {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .sc-bar {
+      position: relative;
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .sc-bar > span {
+      position: absolute;
+      inset: 0;
+      background: var(--heading);
+      transform-origin: left;
+      transform: scaleX(var(--p, 0));
+    }
+  }
+</style>
