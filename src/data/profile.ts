@@ -79,8 +79,8 @@ export const EXPERIENCE: Job[] = [
       es: 'Web Developer (proyecto remunerado)',
       ca: 'Web Developer (projecte remunerat)',
     },
-    start: '2022-02',
-    end: '2024-08',
+    start: '2023-02',
+    end: '2023-04',
     place: { en: 'Barcelona, Spain', es: 'Barcelona, España', ca: 'Barcelona' },
     bullets: {
       en: [
@@ -128,15 +128,15 @@ export const SUMMARY: L = {
 
 export const ABOUT: LList = {
   en: [
-    'I started building desktop and web apps for small businesses in Buenos Aires, spent two and a half years as a web developer in Barcelona, and now work on integrations and cloud for telematics and industrial clients.',
+    'I started building desktop and web apps for small businesses in Buenos Aires, trained as a full-stack developer at Factoría F5 in Barcelona, and now work on integrations and cloud for telematics and industrial clients.',
     'The work I enjoy most sits between systems: taking data out of one platform, translating it and making sure it arrives, every time. That’s pulled me toward the infrastructure side, which is where I’m investing now.',
   ],
   es: [
-    'Empecé haciendo apps de escritorio y web para comercios en Buenos Aires, trabajé dos años y medio como desarrollador web en Barcelona y hoy me dedico a integraciones y cloud para clientes de telemática e industria.',
+    'Empecé haciendo apps de escritorio y web para comercios en Buenos Aires, me formé como desarrollador full stack en Factoría F5 (Barcelona) y hoy me dedico a integraciones y cloud para clientes de telemática e industria.',
     'Lo que más disfruto está entre sistemas: sacar datos de una plataforma, traducirlos y asegurarme de que lleguen, siempre. Eso me fue llevando hacia la infraestructura, que es donde estoy invirtiendo ahora.',
   ],
   ca: [
-    'Vaig començar fent apps d’escriptori i web per a comerços a Buenos Aires, vaig treballar dos anys i mig com a desenvolupador web a Barcelona i avui em dedico a integracions i cloud per a clients de telemàtica i indústria.',
+    'Vaig començar fent apps d’escriptori i web per a comerços a Buenos Aires, em vaig formar com a desenvolupador full stack a Factoría F5 (Barcelona) i avui em dedico a integracions i cloud per a clients de telemàtica i indústria.',
     'El que més m’agrada és el que passa entre sistemes: treure dades d’una plataforma, traduir-les i assegurar-me que arribin, sempre. Això m’ha anat portant cap a la infraestructura, que és on estic invertint ara.',
   ],
 };
